@@ -249,6 +249,36 @@ it('第 2 站至少有 2-1～2-7，依序排在最前面', () => {
   expect(stations[1].lessons.map((l) => l.id).slice(0, 7)).toEqual(['2-1', '2-2', '2-3', '2-4', '2-5', '2-6', '2-7']);
 });
 
+it('第 3 站從功開始，完成第 2 站最後一課就能上，不必先做複習', () => {
+  expect(stations[2].lessons[0]).toMatchObject({ id: '3-1', title: '功' });
+  const previous = stations[1].lessons;
+  expect(isLessonUnlocked(orderedLessonIds, [], '3-1')).toBe(false);
+  expect(isLessonUnlocked(orderedLessonIds, [previous[previous.length - 1].id], '3-1')).toBe(true);
+});
+
+it('3-1 推箱子用力乘距離，兩種順序都接受，誤用時間則提示單位', () => {
+  const step = findStep('3-1', 'push-box');
+  if (step?.kind !== 'formula') throw new Error('push-box 不是拼算式');
+  expect(step).toMatchObject({ answer: 6 * 4, unit: 'J' });
+  for (const formula of ['6 × 4', '4 × 6']) {
+    expect(checkFormula(step, tokens(formula))).toEqual({ correct: true });
+  }
+  expect(checkFormula(step, tokens('6 × 2'))).toMatchObject({ correct: false, feedback: expect.stringMatching(/秒.*公尺/) });
+});
+
+it('3-1 同一個向上的托力，提起做正功、平移做零功、放低做負功', () => {
+  expect(findStep('3-1', 'lift')).toMatchObject({ kind: 'number', answer: 20, unit: 'J' });
+  const carry = findStep('3-1', 'carry');
+  if (carry?.kind !== 'choice') throw new Error('carry 不是選擇題');
+  expect(carry.options.find((option) => option.id === carry.answer)?.label).toBe('0 J');
+  expect(findStep('3-1', 'lower')).toMatchObject({
+    kind: 'number',
+    answer: -10,
+    unit: 'J',
+    wrongAnswers: expect.arrayContaining([expect.objectContaining({ value: 10, feedback: expect.stringMatching(/方向|往哪裡/) })]),
+  });
+});
+
 it('每一站的課程 id 都是「站號-課號」，課號從 1 開始連續；沒有課程的站就是空的（地圖上顯示即將推出）', () => {
   for (const station of stations) {
     expect(station.lessons.map((l) => l.id), `第 ${station.id} 站`).toEqual(station.lessons.map((_, i) => `${station.id}-${i + 1}`));
