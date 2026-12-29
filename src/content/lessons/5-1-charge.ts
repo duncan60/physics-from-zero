@@ -55,7 +55,7 @@ const lesson: Lesson = {
     {
       kind: 'choice',
       id: 'repel',
-      prompt: '兩個氣球都從毛衣得到電子。把它們靠近，主要的靜電作用如何？',
+      prompt: '兩個原本中性的氣球都從毛衣得到電子。把它們靠近，主要的靜電作用如何？',
       options: [
         { id: 'apart', label: '互相排斥' },
         { id: 'near', label: '互相吸引，因為都帶電', feedback: '先比較兩個氣球的電性。帶電的物體也可能互斥。' },

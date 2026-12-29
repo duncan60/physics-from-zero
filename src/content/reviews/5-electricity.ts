@@ -27,7 +27,7 @@ const review: StationReview = {
     {
       kind: 'choice',
       id: 'rod',
-      prompt: '原本中性的塑膠棒摩擦後帶負電。若只有電子在棒和布之間轉移，布有什麼變化？',
+      prompt: '塑膠棒和布原本都呈電中性，互相摩擦後塑膠棒帶負電。若只有電子在棒和布之間轉移，布有什麼變化？',
       options: [
         { id: 'gain', label: '也得到電子，帶負電', feedback: '棒上多出來的電子從哪裡來？' },
         { id: 'loss', label: '失去電子，帶正電' },
@@ -95,7 +95,7 @@ const review: StationReview = {
         {
           kind: 'number',
           id: 'minutes',
-          prompt: '15 分鐘占一小時的多少？請填小數。',
+          prompt: '15 分鐘占一小時的多少？可以填小數或分數。',
           answer: 0.25,
           explanation: '15 ÷ 60 = 0.25。先算十天的總時數。',
         },
@@ -107,7 +107,7 @@ const review: StationReview = {
       prompt: '閉合線圈連著電流計。哪個操作能讓指針在操作期間偏轉？',
       options: [
         { id: 'move', label: '把磁鐵沿軸向抽出' },
-        { id: 'strong', label: '固定一塊更強的磁鐵，等到一切靜止', feedback: '磁場強度高，但穿過線圈的磁場還在變嗎？' },
+        { id: 'strong', label: '較強的磁鐵已固定，指針穩定後繼續保持不動', feedback: '磁場強度高，但穿過線圈的磁場還在變嗎？' },
         { id: 'together', label: '磁鐵與線圈相對固定，一起在無其他磁場處平移', feedback: '相對位置和方向都沒變，磁通量有改變嗎？' },
       ],
       answer: 'move',
