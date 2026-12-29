@@ -1,4 +1,11 @@
-export type SoundKind = 'correct' | 'wrong' | 'complete';
+// 4-3 試聽的單音和圖共用頻率、峰值，讓兩種比較都只改一個量。
+export const samples = {
+  reference: { freq: 250, peak: 0.04 },
+  higher: { freq: 500, peak: 0.04 },
+  louder: { freq: 250, peak: 0.08 },
+} as const;
+
+export type SoundKind = 'correct' | 'wrong' | 'complete' | keyof typeof samples;
 
 /** 一個音：起始偏移（秒）、頻率（Hz）、長度（秒）、波形、音量（增益峰值）。 */
 interface Tone {
@@ -11,6 +18,9 @@ interface Tone {
 
 // 每個音效都很短（< 0.6 秒）、很小聲（增益 ≤ 0.2）。
 const TONES: Record<SoundKind, Tone[]> = {
+  reference: [{ at: 0, dur: 0.5, wave: 'sine', ...samples.reference }],
+  higher: [{ at: 0, dur: 0.5, wave: 'sine', ...samples.higher }],
+  louder: [{ at: 0, dur: 0.5, wave: 'sine', ...samples.louder }],
   // 上行的兩個音（C5 → G5）
   correct: [
     { at: 0, freq: 523.25, dur: 0.1, wave: 'sine', peak: 0.16 },

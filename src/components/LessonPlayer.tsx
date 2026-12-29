@@ -5,6 +5,9 @@ import { clearRun, loadRun, saveRun } from '../lib/runs';
 import type { CheckOutcome, Lesson, SimStep, Step } from '../lib/types';
 import { BusBallSim } from '../sims/BusBallSim';
 import { EnergyDropSim } from '../sims/EnergyDropSim';
+import { RopeWaveSim } from '../sims/RopeWaveSim';
+import { SoundWavesSim } from '../sims/SoundWavesSim';
+import { MixWaterSim } from '../sims/MixWaterSim';
 import { Confetti } from './Confetti';
 import { GuideRunner } from './GuideRunner';
 import { MatchCard } from './MatchCard';
@@ -94,6 +97,12 @@ function renderSim(sim: SimStep['sim']): React.JSX.Element {
       return <BusBallSim />;
     case 'energy-drop':
       return <EnergyDropSim />;
+    case 'rope-wave':
+      return <RopeWaveSim />;
+    case 'sound-waves':
+      return <SoundWavesSim />;
+    case 'mix-water':
+      return <MixWaterSim />;
   }
 }
 

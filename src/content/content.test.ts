@@ -1655,3 +1655,49 @@ it.each([
 ] as const)('%s 的 %s 保留物理量的正負號和單位', (lesson, id, answer, unit) => {
   expect(findStep(lesson, id)).toMatchObject({ kind: 'number', answer, unit });
 });
+
+it('第 4 站接在動量守恆之後，不必先完成第 3 站複習', () => {
+  expect(stations[3].lessons.slice(0, 8).map((lesson) => lesson.title)).toEqual([
+    '波是怎麼傳的', '頻率、週期與波速', '聲音、音調與響度', '聲速與回聲',
+    '溫度與熱的傳遞', '比熱與熱量', '冷熱水混合', '冰融化時，熱去哪了',
+  ]);
+  expect(isLessonUnlocked(orderedLessonIds, ['3-6', 'review-3'], '4-1')).toBe(false);
+  expect(isLessonUnlocked(orderedLessonIds, ['3-7'], '4-1')).toBe(true);
+});
+
+it('第 4 站的複習涵蓋波動、聲音和熱的常見陷阱', () => {
+  expect(reviewOf(4)?.traps.map((t) => t.right)).toEqual(expect.arrayContaining([
+    expect.stringContaining('頻率'), expect.stringContaining('單程'), expect.stringContaining('吸熱'),
+  ]));
+});
+
+it.each([
+  ['4-1', 'amplitude', 12 / 2, '公分'],
+  ['4-1', 'gaps', (9 - 1) / 2, '公尺'],
+  ['4-2', 'count', 8 / 4, 'Hz'],
+  ['4-2', 'period', 1 / 2, '秒'],
+  ['4-4', 'storm', 340 * 3, '公尺'],
+  ['4-4', 'sonar', 1500 * 0.4 / 2, '公尺'],
+  ['4-7', 'tea', (70 * 2 + 10) / 3, '°C'],
+  ['4-8', 'melt-and-warm', 2 * (334 + 4.2 * 10), 'J'],
+  ['review-4', 'tunnel', 340 * 0.6 / 2, '公尺'],
+  ['review-4', 'bath', (60 + 15 * 2) / 3, '°C'],
+] as const)('%s 的 %s 正確套用物理量與單位', (lesson, id, answer, unit) => {
+  expect(findStep(lesson, id)).toMatchObject({ kind: 'number', answer, unit });
+});
+
+it('回聲來回兩段，先算去程時間或先算總路程都可以', () => {
+  const step = findStep('4-4', 'cliff');
+  if (step?.kind !== 'formula') throw new Error('cliff 不是拼算式');
+  for (const form of ['340 × 4 ÷ 2', '4 ÷ 2 × 340', '340 ÷ 2 × 4']) {
+    expect(checkFormula(step, tokens(form))).toEqual({ correct: true });
+  }
+  expect(checkFormula(step, tokens('340 × 4'))).toMatchObject({ correct: false, feedback: expect.stringContaining('全程') });
+});
+
+it('比熱題用升溫，誤放最後溫度會得到提示', () => {
+  const step = findStep('4-6', 'water');
+  if (step?.kind !== 'formula') throw new Error('water 不是拼算式');
+  expect(step).toMatchObject({ answer: 50 * 4.2 * (26 - 18), unit: 'J' });
+  expect(checkFormula(step, tokens('50 × 4.2 × 26'))).toMatchObject({ correct: false, feedback: expect.stringContaining('最後溫度') });
+});

@@ -260,3 +260,60 @@ it('3-4 落球從靜止到剛碰地前，位能轉成動能，力學能保持 50
   await setupUser().click(button('繼續'));
   expect(currentIndex()).toBe(2);
 });
+
+it('4-1 繩波往右走，紅點留在同一位置上下振動，振幅與波長可分開調整', async () => {
+  window.location.hash = '#/preview/4-1/3';
+  render(<App />);
+  const time = screen.getByRole('slider', { name: '時間' });
+  const amplitude = screen.getByRole('slider', { name: '振幅' });
+  const string = screen.getByRole('img', { name: /波往右傳/ });
+  const mark = string.querySelector('circle');
+  const x = mark?.getAttribute('cx');
+  expect(time).toHaveAttribute('aria-valuetext', expect.stringContaining('中線上方 3 公分'));
+  fireEvent.change(time, { target: { value: '0.5' } });
+  expect(time).toHaveAttribute('aria-valuetext', '0.5 秒，紅點在 2 公尺處，在中線上');
+  fireEvent.change(amplitude, { target: { value: '4' } });
+  fireEvent.change(time, { target: { value: '1' } });
+  expect(string).toHaveAccessibleName(/中線下方 4 公分/);
+  const user = setupUser();
+  await user.click(button('1 公尺'));
+  expect(string).toHaveAccessibleName(/波長 1 公尺，振幅 4 公分.*中線上方 4 公分/);
+  expect(mark).toHaveAttribute('cx', x);
+  expect(currentIndex()).toBe(2);
+  await user.click(button('繼續'));
+  expect(currentIndex()).toBe(3);
+});
+
+it('4-3 試聽跟著頁首音效開關，靜音仍能比較三張波形', async () => {
+  window.location.hash = '#/preview/4-3/5';
+  render(<App />);
+  const user = setupUser();
+  expect(screen.getByRole('img', { name: /甲，250 Hz.*振動 2 次，振幅是甲的 1 倍/ })).toBeVisible();
+  expect(screen.getByRole('img', { name: /乙，500 Hz.*振動 4 次，振幅是甲的 1 倍/ })).toBeVisible();
+  expect(button('試聽乙（500 Hz）')).toBeEnabled();
+  await user.click(button('音效：開'));
+  await user.click(button('丙'));
+  expect(button('試聽丙（250 Hz）')).toBeDisabled();
+  expect(screen.getByRole('img', { name: /丙，250 Hz.*振動 2 次，振幅是甲的 2 倍/ })).toBeVisible();
+  await user.click(button('音效：關'));
+  await user.click(button('試聽丙（250 Hz）'));
+  expect(currentIndex()).toBe(4);
+  await user.click(button('繼續'));
+  expect(currentIndex()).toBe(5);
+});
+
+it('4-7 熱水質量改變時，兩邊交換的熱量一樣多，水的總質量不變', async () => {
+  window.location.hash = '#/preview/4-7/3';
+  render(<App />);
+  const slider = screen.getByRole('slider', { name: '熱水質量' });
+  for (const hot of [100, 200, 300, 400]) {
+    fireEvent.change(slider, { target: { value: String(hot) } });
+    const temp = 20 + 60 * hot / (hot + 100);
+    const result = `混合後 ${100 + hot} 公克，${temp}°C，冷水升 ${temp - 20}°C，熱水降 ${80 - temp}°C`;
+    expect(slider).toHaveAttribute('aria-valuetext', `${hot} 公克，${result}`);
+    expect(screen.getByRole('img', { name: /冷水 100 公克/ })).toHaveAccessibleName(expect.stringContaining(result));
+  }
+  expect(currentIndex()).toBe(2);
+  await setupUser().click(button('繼續'));
+  expect(currentIndex()).toBe(3);
+});

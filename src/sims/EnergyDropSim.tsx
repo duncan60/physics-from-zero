@@ -1,11 +1,11 @@
-import { useId, useState, type CSSProperties } from 'react';
+import { useState } from 'react';
+import { SimRange } from './SimRange';
 
 const startHeight = 5;
 const weight = 10; // 1 公斤，g 取 10 公尺/秒²
 const total = weight * startHeight;
 
 export function EnergyDropSim(): React.JSX.Element {
-  const sliderId = useId();
   const [distance, setDistance] = useState(0);
   const height = startHeight - distance;
   const potential = weight * height;
@@ -13,7 +13,7 @@ export function EnergyDropSim(): React.JSX.Element {
   const readout = `離地 ${height} 公尺，重力位能 ${potential} J，動能 ${kinetic} J，力學能 ${total} J`;
 
   return (
-    <div className="energy-lab">
+    <div className="sim-panel">
       <svg viewBox="0 0 320 192" role="img" aria-label={readout}>
         <path d="M42 20V170 M14 181H100" stroke="var(--border-strong)" strokeWidth="2" />
         {Array.from({ length: startHeight + 1 }, (_, h) => (
@@ -40,22 +40,8 @@ export function EnergyDropSim(): React.JSX.Element {
           </g>
         ))}
       </svg>
-      <div className="lp-slider-head">
-        <label className="lp-slider-label" htmlFor={sliderId}>落下距離</label>
-        <span className="lp-slider-value" aria-hidden="true">{distance} 公尺</span>
-      </div>
-      <input
-        id={sliderId}
-        type="range"
-        className="lp-slider-input"
-        min={0}
-        max={startHeight}
-        step={0.5}
-        value={distance}
-        aria-valuetext={`落下 ${distance} 公尺，${readout}`}
-        onChange={(event) => setDistance(event.target.valueAsNumber)}
-        style={{ '--lp-slider-fill': `${100 * distance / startHeight}%` } as CSSProperties}
-      />
+      <SimRange label="落下距離" unit="公尺" min={0} max={startHeight} step={0.5} value={distance}
+        onChange={setDistance} valueText={`落下 ${distance} 公尺，${readout}`} />
       <div className="lp-slider-scale" aria-hidden="true"><span>剛放手</span><span>剛碰地前</span></div>
     </div>
   );
