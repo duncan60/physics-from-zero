@@ -1,5 +1,7 @@
-import { useEffect, useId, useState, useSyncExternalStore } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { useReducedMotion } from '../components/useReducedMotion';
+import { Lab } from './Lab';
+import { BusScene, Rider } from './BusScene';
 import {
   FLIGHT_TIME,
   ballPosition,
@@ -17,11 +19,9 @@ const VIEW_W = 360;
 const VIEW_H = 192;
 const PX_PER_M = 38;
 const FLOOR_Y = 140; // 公車地板
-const PERSON_X = 60;
 const HAND_X = 78;
 const HAND_Y = FLOOR_Y - PX_PER_M; // 手離地板 1 公尺；球的高度 y 從這裡往上算
 const BALL_R = 7;
-const DASH_PERIOD = 60; // 地面標線：28 實線 + 32 空白
 const TRAIL_STEP = 0.05; // 球的軌跡每 0.05 秒取一點
 
 // ---- 時間 ----
@@ -31,8 +31,6 @@ const SLOW_SCALE = 0.25; // 「慢動作」開啟時，模擬時鐘走真實時�
 // ---- 顏色：用 currentColor 或 CSS 變數（附預設值），淺色、深色模式都看得清楚 ----
 const BALL_COLOR = 'var(--sim-ball, #ea580c)';
 const PRIMARY_COLOR = 'var(--sim-primary, #2563eb)';
-const DANGER_COLOR = 'var(--sim-danger, #dc2626)';
-
 interface Run {
   t: number; // 模擬時鐘（秒）
   throwAt: number | null;
@@ -41,23 +39,9 @@ interface Run {
 
 const START: Run = { t: 0, throwAt: null, brakeAt: null };
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-
 // 「急煞車」不能按的時候顯示在按鈕下方的提示：還沒丟球時說怎麼做；球落地了還沒煞車時，「丟球」也不能按了，請他先「重來」。
 const BRAKE_HINT = '先按「丟球」，球在空中時再按「急煞車」';
 const RETRY_HINT = '按「重來」再試一次';
-
-function subscribeReducedMotion(onChange: () => void): () => void {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
-  const query = window.matchMedia(REDUCED_MOTION_QUERY);
-  if (typeof query.addEventListener !== 'function') return () => {};
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION_QUERY).matches;
-}
 
 // 球在 time 這個時刻、相對於公車的位置（公尺）。
 function ballRelative(time: number, throwAt: number, brakeAt: number | null): { x: number; y: number } {
@@ -80,31 +64,12 @@ function trailPoints(throwAt: number, brakeAt: number | null, t: number): string
   return points.join(' ');
 }
 
-function buttonStyle(kind: 'primary' | 'danger' | 'plain', disabled: boolean): CSSProperties {
-  const fill = kind === 'primary' ? PRIMARY_COLOR : kind === 'danger' ? DANGER_COLOR : null;
-  return {
-    flex: '1 1 96px',
-    minHeight: 44,
-    padding: '10px 16px',
-    fontFamily: 'inherit',
-    fontSize: 16,
-    fontWeight: 600,
-    lineHeight: 1.25,
-    borderRadius: 12,
-    border: `2px solid ${fill ?? 'currentColor'}`,
-    background: fill ?? 'transparent',
-    color: fill ? '#ffffff' : 'inherit',
-    opacity: disabled ? 0.4 : 1,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    touchAction: 'manipulation',
-  };
-}
-
 export function BusBallSim(): React.JSX.Element {
-  const reduced = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false);
+  const reduced = useReducedMotion();
   const brakeHintId = useId();
   const reducedNoteId = useId();
   const [run, setRun] = useState<Run>(START);
+  const [paused, setPaused] = useState(false);
   const [slow, setSlow] = useState(false);
   const { t, throwAt, brakeAt } = run;
 
@@ -114,7 +79,7 @@ export function BusBallSim(): React.JSX.Element {
   // 動畫：時鐘從 0 開始，預設以真實時間（秒）前進，「慢動作」時走 0.25 倍；球落地就停。
   // 時鐘 t 存在 state 裡，所以飛行途中切換慢動作只是換一個走時速度，不會動到其他狀態。
   useEffect(() => {
-    if (reduced || landed) return;
+    if (reduced || landed || paused) return;
     const scale = slow ? SLOW_SCALE : 1;
     let frame = 0;
     let last: number | null = null;
@@ -129,7 +94,7 @@ export function BusBallSim(): React.JSX.Element {
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [reduced, landed, slow]);
+  }, [reduced, landed, slow, paused]);
 
   // 動畫進行到一半時，使用者開啟「減少動態效果」：直接跳到結果。
   useEffect(() => {
@@ -156,7 +121,7 @@ export function BusBallSim(): React.JSX.Element {
       return { ...r, brakeAt: r.t };
     });
 
-  const reset = (): void => setRun(START);
+  const reset = (): void => { setPaused(false); setRun(START); };
 
   // ---- 這一格要畫的東西 ----
   const busX = busPosition(t, brakeAt);
@@ -173,7 +138,8 @@ export function BusBallSim(): React.JSX.Element {
   const speedText = `公車速度：${speed.toFixed(1)} 公尺/秒${braking ? (speed > 0 ? '（煞車中）' : '（已停住）') : ''}${slow ? '，慢動作中' : ''}`;
 
   return (
-    <div role="group" aria-label="公車與球的模擬" style={{ width: '100%', maxWidth: '100%' }}>
+    <Lab label="公車與球的模擬" title="夜行公車" looping={!landed && !reduced} paused={paused}
+      onToggle={() => setPaused(!paused)} scene={<>
       <svg
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         width="100%"
@@ -181,52 +147,16 @@ export function BusBallSim(): React.JSX.Element {
         aria-label="公車內部的側面圖。你站在公車上，手裡拿著一顆球，公車往右前進。"
         style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }}
       >
-        <text x={VIEW_W - 12} y={16} textAnchor="end" fontSize="12" fill="currentColor">
-          前進方向 →
-        </text>
-
-        {/* 地面：標線隨公車位置往後捲動 */}
-        <line x1="0" y1="172" x2={VIEW_W} y2="172" stroke="currentColor" strokeOpacity="0.5" strokeWidth="2" />
-        <line
-          x1="0"
-          y1="184"
-          x2={VIEW_W}
-          y2="184"
-          stroke="currentColor"
-          strokeOpacity="0.5"
-          strokeWidth="4"
-          strokeDasharray="28 32"
-          strokeDashoffset={(busX * PX_PER_M) % DASH_PERIOD}
-        />
-
-        {/* 公車：車廂、地板、車輪 */}
-        <circle cx="70" cy="156" r="10" fill="none" stroke="currentColor" strokeWidth="2.5" />
-        <circle cx="290" cy="156" r="10" fill="none" stroke="currentColor" strokeWidth="2.5" />
-        <rect x="8" y="24" width="344" height="124" rx="14" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeWidth="2.5" />
-        <line x1="8" y1={FLOOR_Y} x2="352" y2={FLOOR_Y} stroke="currentColor" strokeWidth="2" />
-
-        {/* 手的正上方：用虛線標出來，方便和球的位置比較 */}
-        <line x1={HAND_X} y1="40" x2={HAND_X} y2={FLOOR_Y} stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="3 4" />
-
-        {/* 你 */}
-        <text x={PERSON_X} y={FLOOR_Y - 70} textAnchor="middle" fontSize="12" fill="currentColor">
-          你
-        </text>
-        <g fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-          <circle cx={PERSON_X} cy={FLOOR_Y - 58} r="7" />
-          <line x1={PERSON_X} y1={FLOOR_Y - 51} x2={PERSON_X} y2={FLOOR_Y - 28} />
-          <line x1={PERSON_X} y1={FLOOR_Y - 28} x2={PERSON_X - 8} y2={FLOOR_Y} />
-          <line x1={PERSON_X} y1={FLOOR_Y - 28} x2={PERSON_X + 8} y2={FLOOR_Y} />
-          <line x1={PERSON_X} y1={FLOOR_Y - 46} x2={HAND_X} y2={HAND_Y} />
-        </g>
-
+        <BusScene distance={busX * PX_PER_M} braking={braking} />
+        <path d="M78 45V140" stroke="white" strokeOpacity=".37" strokeDasharray="3 4" />
+        <Rider thrown={throwAt !== null && !landed}/>
         {/* 球的軌跡（以公車為準） */}
         {throwAt !== null && (
           <polyline
             points={trailPoints(throwAt, brakeAt, t)}
             fill="none"
-            stroke="currentColor"
-            strokeOpacity="0.6"
+            stroke="#ffde86"
+            strokeOpacity="0.95"
             strokeWidth="2"
             strokeDasharray="4 4"
             strokeLinecap="round"
@@ -242,19 +172,24 @@ export function BusBallSim(): React.JSX.Element {
           </g>
         )}
 
-        <circle cx={ball.px} cy={ball.py} r={BALL_R} style={{ fill: BALL_COLOR }} />
+        <circle cx={ball.px} cy={ball.py} r={BALL_R} stroke="#fff4ab" strokeWidth="1.5" style={{ fill: BALL_COLOR, filter: 'drop-shadow(0 0 4px #ff7e05)' }} />
+        <circle cx={ball.px - 2} cy={ball.py - 2} r="2" fill="white" />
       </svg>
+      <div className="bus-dash">
+        <p>{speedText}</p>
+        <div className="bus-time" aria-hidden="true"><span style={{width: `${throwAt === null ? 0 : Math.min(100, (t-throwAt)*100/FLIGHT_TIME)}%`}}/></div>
+      </div>
+      </>}>
 
-      {reduced ? (
+      {reduced && (
         <p id={reducedNoteId} style={{ margin: '8px 0 0', fontSize: 14 }}>
           你開啟了「減少動態效果」，所以不播放動畫，直接顯示結果。丟球之後再按「急煞車」，會當作球飛到一半時煞車。
         </p>
-      ) : (
-        <p style={{ margin: '8px 0 0', fontSize: 14 }}>{speedText}</p>
+
       )}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <button type="button" onClick={throwBall} disabled={throwDisabled} style={buttonStyle('primary', throwDisabled)}>
+      <div className="bus-buttons">
+        <button type="button" onClick={() => { setPaused(false); throwBall(); }} disabled={throwDisabled} className="lab-action" style={{minHeight:44}}>
           丟球
         </button>
         {/* 不能按時用 aria-disabled 而不是 disabled：按鈕還拿得到焦點（在空中用鍵盤按下去，焦點不會掉），
@@ -264,28 +199,28 @@ export function BusBallSim(): React.JSX.Element {
           onClick={brake}
           aria-disabled={brakeDisabled ? true : undefined}
           aria-describedby={brakeDisabled ? (reduced ? reducedNoteId : showBrakeHint ? brakeHintId : undefined) : undefined}
-          style={buttonStyle('danger', brakeDisabled)}
+          className="bus-brake" style={{minHeight:44}}
         >
           急煞車
         </button>
-        <button type="button" onClick={reset} style={buttonStyle('plain', false)}>
+        <button type="button" onClick={reset} className="lab-secondary" style={{minHeight:44}}>
           重來
         </button>
       </div>
 
       {/* 一直佔著位置、只切換看不看得到：球在空中時提示收起來，下面的「慢動作」開關不會跟著跳動。 */}
       {!reduced && (
-        <p id={brakeHintId} style={{ margin: '8px 0 0', fontSize: 14, fontWeight: 600, visibility: showBrakeHint ? 'visible' : 'hidden' }}>
+        <p id={brakeHintId} style={{ margin: 0, fontSize: 14, fontWeight: 600, visibility: showBrakeHint ? 'visible' : 'hidden' }}>
           {brakeHint}
         </p>
       )}
 
       {!reduced && (
         <>
-          <p style={{ margin: '12px 0 0', fontSize: 14 }}>
+          <p className="sim-note">
             球只在空中停留 1 秒，要在球飛的時候按「<span style={{ whiteSpace: 'nowrap' }}>急煞車</span>」；越早按，球落得越前面。
           </p>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, fontSize: 16, cursor: 'pointer' }}>
+          <label className="bus-slow" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, fontSize: 16, cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={slow}
@@ -297,9 +232,9 @@ export function BusBallSim(): React.JSX.Element {
         </>
       )}
 
-      <p role="status" aria-live="polite" style={{ margin: '12px 0 0', minHeight: '1.5em', fontSize: 18, fontWeight: 700, textAlign: 'center' }}>
+      <p role="status" aria-live="polite" className="bus-result">
         {resultText}
       </p>
-    </div>
+    </Lab>
   );
 }

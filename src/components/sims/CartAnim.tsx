@@ -92,6 +92,7 @@ export function CartAnim(props: {
         aria-label={`${cartName}，${forceText}${motion}`}
         style={style}
       >
+        <path d="M6 98H354" stroke="#91b5ff" opacity=".24" strokeDasharray="1 11" strokeWidth="5"/>
         <line className="lp-cart-ground" x1="0" y1={99 + CART_DY} x2={VIEW_W} y2={99 + CART_DY} />
         <g className="lp-cart" transform={moving && reduced ? `translate(${travel} 0)` : undefined}>
           {arrow > 0 && <polygon className="lp-cart-force" points={arrowPoints(arrow)} data-length={arrow} />}
@@ -104,9 +105,11 @@ export function CartAnim(props: {
             </text>
           )}
           <g transform={`translate(${CART_X - 6} ${CART_DY})`}>
+            <path d="M6 26H18" stroke="#62e4fb" strokeLinecap="round" strokeWidth="8"/>
             <path className="lp-cart-frame" d="M6 26 H18 L30 70 L33 80 H76" />
             <path className="lp-cart-basket" d="M22 36 H82 L74 70 H30 Z" />
             <path className="lp-cart-rib" d="M42 36 L45 70 M62 36 L59 70 M26 53 H78" />
+            <path d="M54 40L43 55H51L49 67L62 51H53Z" fill="#ffe068"/>
             <circle className="lp-cart-wheel" cx="38" cy="90" r="8" />
             <circle className="lp-cart-wheel" cx="70" cy="90" r="8" />
           </g>
