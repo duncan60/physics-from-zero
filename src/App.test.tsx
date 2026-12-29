@@ -308,12 +308,11 @@ it('手動改網址（hashchange）也會切換畫面', async () => {
   expect(screen.queryByRole('region', { name: '慣性' })).not.toBeInTheDocument();
 });
 
-it('頁尾有署名、授權說明和 GitHub 連結', () => {
+it('頁尾只顯示授權說明和 GitHub 連結', () => {
   render(<App />);
   const footer = screen.getByRole('contentinfo');
-  expect(within(footer).getByText('由 duncan60 與 Claude 一起製作，課程來自真實的學習過程')).toBeInTheDocument();
-  expect(footer).toHaveTextContent('MIT');
-  expect(footer).toHaveTextContent('CC BY-SA 4.0');
+  expect(footer).toHaveTextContent(/^程式碼採用 MIT 授權，課程內容採用 CC BY-SA 4\.0 授權。\s*GitHub 原始碼$/);
+  expect(within(footer).getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0/');
   expect(within(footer).getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/duncan60/physics-from-zero');
 });
 

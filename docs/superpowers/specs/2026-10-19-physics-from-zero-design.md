@@ -75,7 +75,7 @@ Duncan 正在跟 Claude 從零學物理，基礎不好，一路上會答錯、�
 - **授權**：程式碼採 MIT，課程內容採 CC BY-SA 4.0，讓別人可以自由使用和改編，但改編後也必須以相同方式分享。（Duncan 已確認）課程資料檔集中放在獨立的資料夾，並附上該資料夾自己的授權說明，與程式碼分開。
 - **Commit 作者**：只在這個 repo 設定 `user.name` 為 `duncan60`、`user.email` 為 `tmduncan60@gmail.com`，不使用電腦上的全域設定。（Duncan 已確認）
 - **推送**：使用 duncan60 自己的 SSH 憑證推送，remote 是 `git@github.com:duncan60/physics-from-zero.git`。
-- **署名**：README 和網站頁尾寫「由 duncan60 與 Claude 一起製作，課程來自真實的學習過程」，只使用 GitHub 帳號名稱，不寫真實姓名。（Claude 的判斷）
+- **署名**：README 和網站頁尾不顯示製作人署名。
 - **README** 使用繁體中文，說明這個網站是什麼、怎麼在本機執行，以及怎麼新增一課。
 - 這份設計文件和之後的實作計畫，一起放在 repo 的 `docs/` 裡公開。
 

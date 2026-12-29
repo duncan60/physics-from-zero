@@ -20,7 +20,6 @@
 - Git：分支 `main`；只在這個 repo 設定 `user.name=duncan60`、`user.email=tmduncan60@gmail.com`，不可使用全域設定；推送使用 duncan60 自己的 SSH 憑證，remote 為 `git@github.com:duncan60/physics-from-zero.git`。
 - gh 指令一律加上 `GH_TOKEN=$(gh auth token --user duncan60)`，不要切換 gh 目前作用中的帳號。
 - 授權：根目錄 `LICENSE` 用 MIT（`Copyright (c) 2026 duncan60`）；`src/content/LICENSE.md` 用 CC BY-SA 4.0。
-- 署名文字：「由 duncan60 與 Claude 一起製作，課程來自真實的學習過程」，只出現在 README 和頁尾。
 - 手機優先：寬度 360px 時不可以出現水平捲軸。
 - 支援淺色和深色模式（`prefers-color-scheme`）。
 - 本計畫中寫成 `JSX.Element` 的回傳型別，如果安裝的 `@types/react` 已經沒有全域的 `JSX` 命名空間，就改用 `React.JSX.Element`。
@@ -70,7 +69,7 @@ src/
     BusBallSim.tsx        # SVG 動畫元件
   components/
     Header.tsx            # XP、連續天數
-    Footer.tsx            # 署名、授權
+    Footer.tsx            # 授權說明和原始碼連結
     PathMap.tsx           # 路線地圖
     LessonPlayer.tsx      # 一課的流程：一步一步、進度條、完成畫面
     QuestionCard.tsx      # 單一題目：作答 → 對 / 錯 → 引導 / 看解答
@@ -561,7 +560,7 @@ export function Header(props: { xp: number; streak: number }): JSX.Element;
 - 課程頁面：找不到課程時顯示「找不到這一課」；尚未解鎖時顯示「這一課還沒解鎖，先完成前面的課」；兩種情況都有「回到地圖」按鈕。
 - 地圖：每一站顯示標題；有課程的站，用一條蜿蜒的路線列出各課，並用三種狀態標示：已完成、可以上（目前這一課要醒目）、鎖住。沒有課程的站顯示「即將推出」。
 - 頁首：網站名稱 `<h1>從零開始學物理</h1>`、連續天數（`displayedStreak`）、XP。
-- 頁尾：署名文字，以及授權說明（程式 MIT、內容 CC BY-SA 4.0）和 GitHub repo 連結。
+- 頁尾：授權說明（程式 MIT、內容 CC BY-SA 4.0）和 GitHub repo 連結。
 - 樣式：在 `:root` 定義色彩變數，主色使用綠色系，並用 `prefers-color-scheme: dark` 定義深色版本。內容最大寬度約 560px，手機左右留 16px。按鈕至少 44px 高。
 
 - [ ] **Step 1：寫失敗的測試**
@@ -606,7 +605,7 @@ git commit -m "feat: 路線地圖、頁首頁尾、路由與全站樣式"
 
 - [ ] **Step 1：README（繁體中文）**
 
-內容包含：網站是什麼、線上網址、署名文字、在本機執行的方式（`npm install`、`npm run dev`、`npm test`）、怎麼新增一課（在 `src/content/lessons/` 新增檔案，並在 `stations.ts` 註冊，最後執行 `npm test`）、授權說明。
+內容包含：網站是什麼、線上網址、在本機執行的方式（`npm install`、`npm run dev`、`npm test`）、怎麼新增一課（在 `src/content/lessons/` 新增檔案，並在 `stations.ts` 註冊，最後執行 `npm test`）、授權說明。
 
 - [ ] **Step 2：`deploy.yml`**
 

@@ -459,11 +459,6 @@ button {
   margin: 0 0 4px;
 }
 
-.site-footer-credit {
-  color: var(--text);
-  font-weight: 600;
-}
-
 .site-footer a {
   color: var(--primary-text);
   font-weight: 600;
