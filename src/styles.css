@@ -2722,3 +2722,16 @@ a.path-node:active .path-node-circle {
 .sim-panel .lp-button {
   width: 100%;
 }
+
+.lab-figure {
+  fill: currentColor;
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-options + .lab-figure,
+.sim-panel .lp-button + .lp-slider-head {
+  margin-top: 16px;
+}

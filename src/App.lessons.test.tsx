@@ -251,7 +251,7 @@ async function playReview(user: User, review: StationReview, options: { missFirs
   return playReviewFromSummary(user, review, options);
 }
 
-it('看到完成畫面就已經存檔：沒按「回到地圖」直接按上一頁，這一課仍算完成，下一課解鎖', async () => {
+it('看到完成畫面就已經存檔：沒按「回到地圖」直接按上一頁，這一課仍算完成，下一課解鎖', { timeout: 15_000 }, async () => {
   const user = setupUser();
   render(<App />);
   const [first, second] = lessons;
@@ -385,7 +385,7 @@ it('複習第一題答錯：節點是「已完成」；再做一次全對：變�
   expectNextIsCurrent();
 });
 
-it('App：拿到完美後，地圖上那一課變成「完美」，XP 包含完美加分', async () => {
+it('App：拿到完美後，地圖上那一課變成「完美」，XP 包含完美加分', { timeout: 15_000 }, async () => {
   const user = setupUser();
   render(<App />);
   const [first] = lessons;

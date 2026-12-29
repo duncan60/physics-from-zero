@@ -1701,3 +1701,47 @@ it('比熱題用升溫，誤放最後溫度會得到提示', () => {
   expect(step).toMatchObject({ answer: 50 * 4.2 * (26 - 18), unit: 'J' });
   expect(checkFormula(step, tokens('50 × 4.2 × 26'))).toMatchObject({ correct: false, feedback: expect.stringContaining('最後溫度') });
 });
+
+it.each([
+  [5, '4-8', '5-7'],
+  [6, '5-7', '6-6'],
+  [7, '6-6', '7-7'],
+] as const)('第 %i 站接續前站最後一課，複習不影響解鎖', (station, previous, last) => {
+  const first = `${station}-1`;
+  expect(isLessonUnlocked(orderedLessonIds, [reviewLessonId(station - 1)], first)).toBe(false);
+  expect(isLessonUnlocked(orderedLessonIds, [previous], first)).toBe(true);
+  expect(findLesson(last)).toBeDefined();
+  expect(reviewOf(station)?.steps.length).toBeGreaterThanOrEqual(7);
+});
+
+it.each([
+  ['5-2', 'rate', 12 / 3, 'A'],
+  ['5-4', 'branches', 6 / 6 + 6 / 6, 'A'],
+  ['5-4', 'equivalent', 1 / (1 / 6 + 1 / 6), 'Ω'],
+  ['5-5', 'kwh', 500 / 1000 * 6, '度'],
+  ['review-5', 'dryer', 1.2 * 15 / 60 * 10, '度'],
+  ['6-2', 'surface', 90 - 25, '度'],
+  ['6-2', 'mirror', (3 - 1) * 2, '公尺'],
+  ['6-6', 'ratio', 600 / 400, '倍'],
+  ['review-6', 'laser', 0.02 * 300000 / 2, '公里'],
+  ['7-1', 'charge', 8 - 10, '單位'],
+  ['7-3', 'drop', 7 - 2, 'eV'],
+  ['7-5', 'elapsed', 5 * Math.log2(8), '年'],
+  ['7-7', 'factor', 8 * 1.25, '秒'],
+  ['review-7', 'electron', 6 - 2.5, 'eV'],
+  ['review-7', 'half', 16000 / 2 ** (12 / 4), '個'],
+] as const)('%s 的 %s 使用正確數值與單位', (lesson, id, answer, unit) => {
+  expect(findStep(lesson, id)).toMatchObject({ kind: 'number', answer, unit });
+});
+
+it.each([
+  ['5-3', 'current', '12 ÷ 6', '12 × 6', '電阻越大'],
+  ['6-3', 'glass', '30 ÷ 1.5', '30 × 1.5', '真空'],
+  ['7-2', 'kinetic', '5 − 3', '5 + 3', '逸出功'],
+  ['7-6', 'defect', '900 × ( 1000 − 999.9 )', '1000 − 999.9 × 900', '乘法'],
+])('%s 的 %s 接受正確算式，對常見錯誤提供引導', (lesson, id, correct, wrong, hint) => {
+  const step = findStep(lesson, id);
+  if (step?.kind !== 'formula') throw new Error('找不到拼算式題');
+  expect(checkFormula(step, tokens(correct))).toEqual({ correct: true });
+  expect(checkFormula(step, tokens(wrong))).toMatchObject({ correct: false, feedback: expect.stringContaining(hint) });
+});
