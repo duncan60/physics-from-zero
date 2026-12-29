@@ -19,7 +19,7 @@ export function ChoiceInput(props: {
   const name = useId();
   return (
     <div className="lp-options" role="radiogroup" aria-labelledby={labelledBy} aria-describedby={describedBy}>
-      {options.map((option) => {
+      {options.map((option, index) => {
         const classes = ['lp-option'];
         if (option.id === selected) classes.push('lp-option--selected');
         if (option.id === correctId) classes.push('lp-option--correct');
@@ -35,6 +35,7 @@ export function ChoiceInput(props: {
               disabled={disabled}
               onChange={() => onSelect(option.id)}
             />
+            <span className="option-key" aria-hidden="true">{index + 1}</span>
             <span className="lp-option-label">{option.label}</span>
           </label>
         );

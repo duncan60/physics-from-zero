@@ -533,3 +533,27 @@ it('整站上完：從地圖打開本站重點 → 總結頁；「開始複習�
   expect(screen.queryByRole('heading', { name: '第 1 站重點：運動' })).not.toBeInTheDocument();
   expect(reviewLink(1)).toBeInTheDocument();
 });
+
+it('按鎖住的星球可查看解鎖條件，保留地圖與進度', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  const next = within(lessonItem('速度與位置')).getByRole('button');
+  await user.click(next);
+  expect(next).toHaveTextContent('先完成 1-1');
+  expect(next).toHaveAttribute('aria-expanded', 'true');
+  expect(window.location.hash).toBe('');
+  expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  await user.click(next);
+  expect(next).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('集星任務能重玩已解鎖的關卡，鎖住的星星不能跳關', async () => {
+  seedProgress({ ...emptyProgress(), completed: ['1-1'], perfect: ['1-1'] });
+  const user = userEvent.setup();
+  render(<App />);
+  const station = stationRegion(1);
+  await user.click(within(station).getByRole('button', { name: /集星任務 1/ }));
+  expect(within(station).getByRole('button', { name: '1-3 未集星' })).toBeDisabled();
+  await user.click(within(station).getByRole('button', { name: '1-1 已集星' }));
+  expect(window.location.hash).toBe('#/lesson/1-1');
+});

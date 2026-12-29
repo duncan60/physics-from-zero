@@ -144,7 +144,11 @@ export function QuestionCard(props: {
 
   // 檢查之後，焦點移到主要按鈕（從輸入框按 Enter 檢查時，輸入框會被停用）。
   useEffect(() => {
-    if (phase !== 'answering') primaryRef.current?.focus();
+    if (phase === 'answering') return;
+    const button = primaryRef.current;
+    button?.focus({ preventScroll: true });
+    // 按檢查前焦點可能已在按鈕上。插入回饋後再次 focus 不會自動捲動。
+    button?.scrollIntoView?.({ block: 'nearest' });
   }, [phase]);
 
   // 「再試一次」之後，焦點回到答案：答錯的第一格、選過的選項、輸入框（含滑桿），或是拼算式的答案列。

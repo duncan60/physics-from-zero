@@ -511,3 +511,14 @@ it('localStorage 不能用時照常上課（沒有存檔，也沒有「從上次
   expect(screen.getByRole('progressbar', { name: '課程進度' })).toHaveAttribute('aria-valuenow', '0');
   expect(screen.queryByText(/^從上次的第 \d+ 步繼續$/)).not.toBeInTheDocument();
 });
+
+it('完成後可直接進入同站下一關，進度和 XP 只記一次', { timeout: 15000 }, async () => {
+  const user = setupUser();
+  render(<App />);
+  const [first, second] = lessons;
+  const gained = await playLesson(user, first);
+  await user.click(button(`下一關 · ${second.title}`));
+  expect(window.location.hash).toBe(`#/lesson/${second.id}`);
+  expect(screen.getByRole('region', { name: second.title })).toBeInTheDocument();
+  expect(storedProgress()).toMatchObject({ completed: [first.id], xp: gained });
+});

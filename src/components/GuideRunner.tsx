@@ -39,6 +39,7 @@ export function GuideRunner(props: {
     <section className="lp-guide" aria-label="一步一步來">
       {step !== undefined && (
         <div key={index} ref={focusOnMount} tabIndex={-1} className="lp-guide-step">
+          <p className="guide-position">一步一步來 · {index + 1} / {steps.length}</p>
           {step.kind === 'concept' ? <ConceptView step={step} onContinue={next} /> : <QuestionCard step={step} onFinish={next} onCheck={onCheck} />}
           {report !== undefined && <ReportLink lessonId={report.lessonId} lessonTitle={report.lessonTitle} stepId={step.id} stepKind={step.kind} />}
         </div>
