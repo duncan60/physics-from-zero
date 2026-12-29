@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
@@ -229,4 +229,34 @@ it('預覽不讀也不寫課內存檔：有存檔也從指定的那一步開始�
   expect(setItem).not.toHaveBeenCalled();
   expect(removeItem).not.toHaveBeenCalled();
   expect(window.localStorage.getItem(RUNS_KEY)).toBe(before);
+});
+
+it('3-1 切換搬運方向可以比較功的正負，按繼續才進下一題', async () => {
+  window.location.hash = '#/preview/3-1/4';
+  render(<App />);
+  const user = setupUser();
+  const diagram = screen.getByRole('group', { name: '比較三段搬運' });
+  for (const [name, result] of [['提起', '正功'], ['平移', '零功'], ['放低', '負功']]) {
+    await user.click(button(name));
+    expect(button(name)).toHaveAttribute('aria-pressed', 'true');
+    expect(diagram).toHaveTextContent(result);
+    expect(currentIndex()).toBe(3);
+  }
+  await user.click(button('繼續'));
+  expect(currentIndex()).toBe(4);
+});
+
+it('3-4 落球從靜止到剛碰地前，位能轉成動能，力學能保持 50 J', async () => {
+  window.location.hash = '#/preview/3-4/2';
+  render(<App />);
+  const slider = screen.getByRole('slider', { name: '落下距離' });
+  for (const distance of [0, 0.5, 2.5, 5, 1]) {
+    fireEvent.change(slider, { target: { value: String(distance) } });
+    const energy = `離地 ${5 - distance} 公尺，重力位能 ${50 - 10 * distance} J，動能 ${10 * distance} J，力學能 50 J`;
+    expect(slider).toHaveAttribute('aria-valuetext', `落下 ${distance} 公尺，${energy}`);
+    expect(screen.getByRole('img', { name: energy })).toBeInTheDocument();
+  }
+  expect(currentIndex()).toBe(1);
+  await setupUser().click(button('繼續'));
+  expect(currentIndex()).toBe(2);
 });

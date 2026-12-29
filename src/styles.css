@@ -2663,3 +2663,42 @@ a.path-node:active .path-node-circle {
     scroll-behavior: auto !important;
   }
 }
+
+.energy-lab {
+  max-width: 440px;
+  margin: 16px auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.energy-lab svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.work-stages {
+  display: flex;
+  gap: 8px;
+}
+
+.work-stages button {
+  flex: 1;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.work-stages button[aria-pressed="true"] {
+  color: var(--on-primary);
+  border-color: var(--primary);
+  background: var(--primary);
+}

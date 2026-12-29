@@ -79,12 +79,12 @@ const button = (name: string) => screen.getByRole('button', { name });
 
 /** 地圖上某一課的連結（鎖住的課不是連結）。 */
 function lessonLink(lesson: Lesson): HTMLElement {
-  return screen.getByRole('link', { name: new RegExp(lesson.title) });
+  return within(lessonItem(lesson)).getByRole('link', { name: (name) => name.includes(lesson.title) });
 }
 
 /** 地圖上某一課的那一格。 */
 function lessonItem(lesson: Lesson): HTMLElement {
-  const item = screen.getByText(lesson.title).closest('li');
+  const item = screen.getByText(lesson.id).closest('li');
   if (item === null) throw new Error(`找不到「${lesson.title}」那一格`);
   return item;
 }

@@ -1626,3 +1626,32 @@ it('2-1 的兩題倍數題只加了「假設沒有摩擦力」：答案、單位
     expect(step.unit, id).toBe('倍');
   }
 });
+
+it('第 3 站銜接功、能量和動量，複習獨立於上課順序', () => {
+  expect(stations[2].lessons.slice(0, 7).map((lesson) => lesson.title)).toEqual([
+    '功', '動能', '重力位能', '力學能守恆', '功率', '動量與衝量', '動量守恆',
+  ]);
+  expect(reviewOf(3)?.points.join('')).toContain('外力總衝量');
+  expect(orderedLessonIds).not.toContain('review-3');
+});
+
+it('3-5 兩塊 6 數值相同，功除以時間才是平均功率', () => {
+  const step = findStep('3-5', 'slow-crane');
+  if (step?.kind !== 'formula') throw new Error('slow-crane 不是拼算式');
+  expect(checkFormula(step, ['600|功', '÷', '6|時間'])).toEqual({ correct: true });
+  expect(checkFormula(step, ['600|功', '÷', '6|距離'])).toMatchObject({ correct: false, feedback: expect.stringContaining('公尺') });
+  expect(step).toMatchObject({ answer: 600 / 6, unit: 'W' });
+});
+
+it.each([
+  ['3-2', 'calculate', 4 * 3 ** 2 / 2, 'J'],
+  ['3-3', 'lift-gravity', -50 * 3, 'J'],
+  ['3-4', 'bounce', 50 - 18, 'J'],
+  ['3-6', 'rebound', 6 - (-6), 'N·s'],
+  ['3-7', 'join', (2 * 6 + 4 * 0) / (2 + 4), '公尺/秒'],
+  ['3-7', 'head-on', (2 * 3 - 3 * 2) / (2 + 3), '公尺/秒'],
+  ['review-3', 'slide', 90 - 25, 'J'],
+  ['review-3', 'couple', (8 - 14) / 3, '公尺/秒'],
+] as const)('%s 的 %s 保留物理量的正負號和單位', (lesson, id, answer, unit) => {
+  expect(findStep(lesson, id)).toMatchObject({ kind: 'number', answer, unit });
+});

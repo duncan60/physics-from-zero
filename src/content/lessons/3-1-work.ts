@@ -85,6 +85,7 @@ const work: Lesson = {
       kind: 'concept',
       id: 'direction',
       title: '同一袋菜，分三段搬',
+      diagram: 'work-direction',
       body: [
         '把菜提起來，端著往前走，再放下。手一直往上托，袋子移動的方向卻變了。',
         '力和移動方向相同，做正功。兩個方向垂直，做的功是 0。',
