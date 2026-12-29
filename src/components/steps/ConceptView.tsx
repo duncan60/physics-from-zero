@@ -1,6 +1,7 @@
 import type { ConceptStep } from '../../lib/types';
 import { useActionGuard } from '../useActionGuard';
 import { VtGraphView } from './VtGraphView';
+import { WorkDirection } from './WorkDirection';
 
 /** 觀念卡：標題、內文，帶 graph 時在內文下面畫速度–時間圖，最後是「繼續」。 */
 export function ConceptView(props: { step: ConceptStep; onContinue: () => void }): React.JSX.Element {
@@ -15,6 +16,7 @@ export function ConceptView(props: { step: ConceptStep; onContinue: () => void }
         </p>
       ))}
       {step.graph !== undefined && <VtGraphView graph={step.graph} />}
+      {step.diagram === 'work-direction' && <WorkDirection />}
       <div className="lp-actions">
         <button type="button" {...guard(onContinue, 'lp-button lp-button--primary')}>
           繼續

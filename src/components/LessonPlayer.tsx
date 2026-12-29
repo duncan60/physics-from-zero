@@ -4,6 +4,7 @@ import type { RunStats } from '../lib/game';
 import { clearRun, loadRun, saveRun } from '../lib/runs';
 import type { CheckOutcome, Lesson, SimStep, Step } from '../lib/types';
 import { BusBallSim } from '../sims/BusBallSim';
+import { EnergyDropSim } from '../sims/EnergyDropSim';
 import { Confetti } from './Confetti';
 import { GuideRunner } from './GuideRunner';
 import { MatchCard } from './MatchCard';
@@ -91,6 +92,8 @@ function renderSim(sim: SimStep['sim']): React.JSX.Element {
   switch (sim) {
     case 'bus-ball':
       return <BusBallSim />;
+    case 'energy-drop':
+      return <EnergyDropSim />;
   }
 }
 
