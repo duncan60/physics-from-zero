@@ -16,7 +16,7 @@ export function SimRange({ label, unit, value, min, max, step, onChange, valueTe
   const id = useId();
   const text = `${value} ${unit}`;
   return (
-    <>
+    <div className="lab-range">
       <div className="lp-slider-head">
         <label className="lp-slider-label" htmlFor={id}>{label}</label>
         <span className="lp-slider-value" aria-hidden="true">{text}</span>
@@ -33,6 +33,6 @@ export function SimRange({ label, unit, value, min, max, step, onChange, valueTe
         onChange={(event) => onChange(event.target.valueAsNumber)}
         style={{ '--lp-slider-fill': `${100 * (value - min) / (max - min)}%` } as CSSProperties}
       />
-    </>
+    </div>
   );
 }
