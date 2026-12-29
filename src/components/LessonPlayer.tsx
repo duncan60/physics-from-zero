@@ -3,6 +3,9 @@ import { COMBO_START, accuracy, emptyStats, formatDuration, isPerfect, lessonXp,
 import type { RunStats } from '../lib/game';
 import { clearRun, loadRun, saveRun } from '../lib/runs';
 import type { CheckOutcome, Lesson, SimStep, Step } from '../lib/types';
+import { OhmSim, CircuitsSim } from '../sims/CircuitSims';
+import { RaysSim, LensSim } from '../sims/OpticsSims';
+import { PhotonsSim, HalfLifeSim } from '../sims/ModernSims';
 import { BusBallSim } from '../sims/BusBallSim';
 import { EnergyDropSim } from '../sims/EnergyDropSim';
 import { RopeWaveSim } from '../sims/RopeWaveSim';
@@ -103,6 +106,19 @@ function renderSim(sim: SimStep['sim']): React.JSX.Element {
       return <SoundWavesSim />;
     case 'mix-water':
       return <MixWaterSim />;
+    case 'ohm':
+      return <OhmSim />;
+    case 'circuits':
+      return <CircuitsSim />;
+    case 'reflection':
+    case 'refraction':
+      return <RaysSim mode={sim} />;
+    case 'lens':
+      return <LensSim />;
+    case 'photons':
+      return <PhotonsSim />;
+    case 'half-life':
+      return <HalfLifeSim />;
   }
 }
 

@@ -55,7 +55,9 @@ it('開發模式：#/preview 是預覽頁，列出每一課每一步；這一頁
   window.location.hash = '#/preview';
   render(<App />);
   expect(screen.getByRole('heading', { level: 2, name: '本機預覽' })).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /^從這裡開始/ }).length).toBeGreaterThan(lessons.length);
+  const stepCount = lessons.reduce((sum, lesson) => sum + lesson.steps.length, 0)
+    + stations.reduce((sum, station) => sum + (reviewOf(station.id)?.steps.length ?? 0), 0);
+  expect(screen.getAllByText('從這裡開始', { selector: 'button' })).toHaveLength(stepCount);
   expect(screen.queryByText('預覽模式：不會存進度')).not.toBeInTheDocument();
 });
 
@@ -316,4 +318,112 @@ it('4-7 熱水質量改變時，兩邊交換的熱量一樣多，水的總質量
   expect(currentIndex()).toBe(2);
   await setupUser().click(button('繼續'));
   expect(currentIndex()).toBe(3);
+});
+
+function changeSlider(name: string, value: number) {
+  fireEvent.change(screen.getByRole('slider', { name }), { target: { value: String(value) } });
+}
+
+it('5-3 開關控制回路，接通後電流隨電壓和電阻變化', async () => {
+  window.location.hash = '#/preview/5-3/2';
+  render(<App />);
+  const user = setupUser();
+  const reading = screen.getByRole('status', { name: '實驗結果' });
+  expect(reading).toHaveTextContent('回路斷開，電流 0 A');
+  await user.click(button('接通開關'));
+  expect(reading).toHaveTextContent('6 V ÷ 6 Ω = 1 A');
+  changeSlider('電壓', 12);
+  expect(reading).toHaveTextContent('12 V ÷ 6 Ω = 2 A');
+  changeSlider('電阻', 9);
+  expect(reading).toHaveTextContent('12 V ÷ 9 Ω ≈ 1.33 A');
+  await user.click(button('斷開開關'));
+  expect(reading).toHaveTextContent('電流 0 A');
+  expect(currentIndex()).toBe(1);
+});
+
+it('5-4 切斷乙，串聯全部斷路，並聯的甲仍有電流', async () => {
+  window.location.hash = '#/preview/5-4/2';
+  render(<App />);
+  const user = setupUser();
+  const reading = screen.getByRole('status', { name: '實驗結果' });
+  expect(reading).toHaveTextContent('甲 0.5 A，乙 0.5 A，總電流 0.5 A');
+  await user.click(button('切斷乙的線路'));
+  expect(reading).toHaveTextContent('甲 0 A，乙 0 A，總電流 0 A');
+  await user.click(button('並聯'));
+  expect(reading).toHaveTextContent('甲 1 A，乙 0 A，總電流 1 A');
+  await user.click(button('接回乙的線路'));
+  expect(reading).toHaveTextContent('甲 1 A，乙 1 A，總電流 2 A');
+});
+
+it('6-2 從法線量入射角與反射角，垂直入射會原路返回', () => {
+  window.location.hash = '#/preview/6-2/2';
+  render(<App />);
+  for (const angle of [0, 25, 85]) {
+    changeSlider('入射角', angle);
+    expect(screen.getByRole('img')).toHaveAccessibleName(`從空氣射向鏡面，入射角 ${angle}°，反射角 ${angle}°`);
+  }
+});
+
+it('6-3 光路服從折射定律，從水射向空氣才有全反射', async () => {
+  window.location.hash = '#/preview/6-3/3';
+  render(<App />);
+  const reading = screen.getByRole('status', { name: '實驗結果' });
+  changeSlider('入射角', 30);
+  expect(reading).toHaveTextContent('折射角約 22.1°');
+  await setupUser().click(button('水到空氣'));
+  expect(reading).toHaveTextContent('折射角約 41.7°');
+  changeSlider('入射角', 48);
+  expect(reading).toHaveTextContent('折射角');
+  changeSlider('入射角', 49);
+  expect(reading).toHaveTextContent('全反射，反射角 49°');
+  changeSlider('入射角', 0);
+  expect(reading).toHaveTextContent('折射角約 0°');
+});
+
+it('6-4 凸透鏡焦距內、焦點、焦距外的五種成像狀態', async () => {
+  window.location.hash = '#/preview/6-4/2';
+  render(<App />);
+  const user = setupUser();
+  const reading = screen.getByRole('status', { name: '實驗結果' });
+  for (const [distance, result] of [
+    ['30', '另一側 15 公分，倒立實像，像高是物高的 0.5 倍'],
+    ['20', '另一側 20 公分，倒立實像，像高是物高的 1 倍'],
+    ['15', '另一側 30 公分，倒立實像，像高是物高的 2 倍'],
+    ['10', '出射光平行，有限距離內無法成像'],
+    ['5', '同側 10 公分，正立虛像，像高是物高的 2 倍'],
+  ]) {
+    await user.click(button(distance));
+    expect(reading).toHaveTextContent(result);
+    expect(screen.getByRole('img').innerHTML).not.toMatch(/NaN|Infinity/);
+  }
+});
+
+it('7-2 每秒光子數不改變逸出門檻與動能上限', () => {
+  window.location.hash = '#/preview/7-2/4';
+  render(<App />);
+  const reading = screen.getByRole('status', { name: '實驗結果' });
+  changeSlider('每秒入射光子數', 5);
+  expect(reading).toHaveTextContent('沒有電子逸出');
+  changeSlider('單顆光子能量', 3);
+  expect(reading).toHaveTextContent('剛好達到門檻，最大動能 0 eV');
+  changeSlider('單顆光子能量', 5);
+  changeSlider('每秒入射光子數', 1);
+  expect(reading).toHaveTextContent('電子最大動能 2 eV');
+});
+
+it('7-5 平均值每十年減半，時間拉回時沿用同一批核，換樣本才重抽', async () => {
+  window.location.hash = '#/preview/7-5/3';
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0.4);
+  render(<App />);
+  const reading = screen.getByRole('status', { name: '實驗結果' });
+  expect(reading).toHaveTextContent('平均剩下 32 個，這次剩下 64 個');
+  changeSlider('經過時間', 20);
+  expect(reading).toHaveTextContent('平均剩下 16 個，這次剩下 0 個');
+  random.mockReturnValue(0.75);
+  changeSlider('經過時間', 10);
+  expect(reading).toHaveTextContent('這次剩下 64 個');
+  await setupUser().click(button('換一批原子核'));
+  expect(reading).toHaveTextContent('這次剩下 0 個');
+  changeSlider('經過時間', 0);
+  expect(reading).toHaveTextContent('平均剩下 64 個，這次剩下 64 個');
 });

@@ -34,7 +34,13 @@ function renderPage() {
 
 /** 一課（或複習）的那一區，名稱是「課程 id 加標題」。 */
 function lessonRegion(lesson: Lesson): HTMLElement {
-  return screen.getByRole('region', { name: `${lesson.id} ${lesson.title}` });
+  // 直接定位該課標題，避免每查一課都重新計算整份預覽頁的無障礙名稱。
+  const name = `${lesson.id} ${lesson.title}`;
+  const title = screen.getByText(name, { selector: 'h4' });
+  const region = title.closest('section');
+  if (!region) throw new Error(`找不到 ${name} 的區塊`);
+  expect(region).toHaveAccessibleName(name);
+  return region;
 }
 
 it('標題「本機預覽」；說明這一頁不受解鎖限制、不存進度', () => {
@@ -44,13 +50,14 @@ it('標題「本機預覽」；說明這一頁不受解鎖限制、不存進度'
   expect(screen.getByText(/不存進度/)).toBeInTheDocument();
 });
 
-it('每一站都列出來，還沒有課的站也在（寫明還沒有課）', () => {
+it('七站都有課程和複習，不顯示空站提示', () => {
   renderPage();
   for (const station of stations) {
     const region = screen.getByRole('region', { name: `第 ${station.id} 站：${station.title}` });
-    if (station.lessons.length === 0) expect(region).toHaveTextContent('還沒有課');
+    expect(region).toHaveTextContent(station.lessons[0].title);
+    expect(region).toHaveTextContent(`review-${station.id}`);
   }
-  expect(stations.some((station) => station.lessons.length === 0)).toBe(true); // 這個檢查有東西可檢查
+  expect(screen.queryByText('還沒有課')).not.toBeInTheDocument();
 });
 
 it('每一課都列出來，課程底下是每一步：編號（從 1 算起）、步驟 id、題型', () => {
@@ -85,7 +92,7 @@ it('每一站的複習也列出來（review-站號），每一步一列', () => 
 it('每一步（課程和複習）各有一個「從這裡開始」按鈕，名稱說清楚是哪一課的第幾步', () => {
   renderPage();
   const total = [...lessons, ...reviewLessons].reduce((sum, lesson) => sum + lesson.steps.length, 0);
-  const buttons = screen.getAllByRole('button', { name: /^從這裡開始/ });
+  const buttons = screen.getAllByText('從這裡開始', { selector: 'button' });
   expect(buttons).toHaveLength(total);
   for (const lesson of [...lessons, ...reviewLessons]) {
     const names = within(lessonRegion(lesson))

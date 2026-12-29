@@ -7,7 +7,7 @@ import { STORAGE_KEY, emptyProgress, localDayKey } from './lib/progress';
 import type { Progress } from './lib/progress';
 import { parseHash, routeToHash } from './lib/router';
 
-// 這個檔案用真實的課程資料（第 1 站有 5 課，第 2 站有 1 課，其他站還沒有課）。
+// 這個檔案用七站的真實課程資料。
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -64,7 +64,7 @@ it('parseHash', () => {
   expect(parseHash('#/lesson/%E4')).toEqual({ name: 'map' }); // 壞掉的編碼
 });
 
-it('地圖：第一課可以上，第二課鎖住，第 2 站的課鎖住，第一個還沒有課的站即將推出', () => {
+it('地圖顯示七站課程，新學員只有第一課可以上', () => {
   render(<App />);
 
   const first = screen.getByRole('link', { name: /慣性/ });
@@ -84,12 +84,9 @@ it('地圖：第一課可以上，第二課鎖住，第 2 站的課鎖住，第�
   expect(within(station2).queryByText('即將推出')).not.toBeInTheDocument();
   expect(within(station2).getByText('力與加速度').closest('li')).toHaveTextContent('鎖住');
   expect(within(station2).queryByRole('link')).not.toBeInTheDocument();
-  // 哪一站還沒有課，隨著新增課程改變：看第一個沒有課的站；每一站都有課了，就沒有這項要檢查
-  const emptyStation = stations.find((station) => station.lessons.length === 0);
-  if (emptyStation !== undefined) {
-    const region = screen.getByRole('region', { name: new RegExp(emptyStation.title) });
-    expect(within(region).getByText('即將推出')).toBeInTheDocument();
-    expect(within(region).queryByRole('link')).not.toBeInTheDocument();
+  expect(screen.queryByText('即將推出')).not.toBeInTheDocument();
+  for (const station of stations.slice(2)) {
+    expect(lessonItem(station.lessons[0].title)).toHaveTextContent('鎖住');
   }
   // 7 站都有標題
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(7);
