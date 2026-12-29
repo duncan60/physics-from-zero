@@ -279,6 +279,35 @@ it('3-1 同一個向上的托力，提起做正功、平移做零功、放低做
   });
 });
 
+it('3-2 動能接在功之後，完成 3-1 才能開始', () => {
+  expect(stations[2].lessons[1]).toMatchObject({ id: '3-2', title: '動能' });
+  expect(isLessonUnlocked(orderedLessonIds, ['2-7'], '3-2')).toBe(false);
+  expect(isLessonUnlocked(orderedLessonIds, ['3-1'], '3-2')).toBe(true);
+});
+
+it('3-2 動能表格每次只改一個量，質量加倍和速率加倍的結果不同', () => {
+  const step = findStep('3-2', 'double-one');
+  if (step?.kind !== 'table') throw new Error('double-one 不是表格題');
+  const [original, heavier, faster] = step.rows;
+  const [mass, speed, energy] = original.cells.map(Number);
+  expect(energy).toBe(mass * speed ** 2 / 2);
+  expect(heavier.cells).toEqual([String(2 * mass), String(speed), { answer: 2 * energy }]);
+  expect(faster.cells).toEqual([String(mass), String(2 * speed), { answer: 4 * energy }]);
+  expect(step.retryHint).toContain('速率');
+});
+
+it('3-2 停下來時摩擦力做負功，相同固定摩擦力下速率加倍要滑四倍遠', () => {
+  const stop = findStep('3-2', 'stop');
+  if (stop?.kind !== 'choice') throw new Error('stop 不是選擇題');
+  expect(stop.options.find((option) => option.id === stop.answer)?.label).toBe('−8 J');
+  const distance = findStep('3-2', 'stopping-distance');
+  if (distance?.kind !== 'number') throw new Error('stopping-distance 不是數字題');
+  expect(distance.prompt).toContain('摩擦力大小固定且相同');
+  expect(distance.answer).toBe(4 * (4 / 2) ** 2);
+  expect(distance.wrongAnswers?.find((wrong) => wrong.value === 8)?.feedback).toContain('動能');
+  expect(distance.guide?.[0]).toMatchObject({ kind: 'number', answer: 8 / 4 });
+});
+
 it('每一站的課程 id 都是「站號-課號」，課號從 1 開始連續；沒有課程的站就是空的（地圖上顯示即將推出）', () => {
   for (const station of stations) {
     expect(station.lessons.map((l) => l.id), `第 ${station.id} 站`).toEqual(station.lessons.map((_, i) => `${station.id}-${i + 1}`));
