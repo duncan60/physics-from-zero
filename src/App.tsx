@@ -8,7 +8,7 @@ import { PathMap, canOpenLesson, canOpenReview } from './components/PathMap';
 import { PreviewBanner, PreviewPage } from './components/PreviewPage';
 import { SoundProvider } from './components/SoundContext';
 import { StationSummary } from './components/StationSummary';
-import { findLesson, isLastLessonOfStation, reviewLessonId, reviewOf, reviewStationOf, stationOf, stations } from './content/stations';
+import { findLesson, isLastLessonOfStation, orderedLessonIds, reviewLessonId, reviewOf, reviewStationOf, stationOf, stations } from './content/stations';
 import {
   STORAGE_KEY,
   completeLesson,
@@ -220,9 +220,17 @@ export default function App(): React.JSX.Element {
       const message = isReview ? REVIEW_LOCKED : '這一課還沒解鎖，先完成前面的課';
       return <Notice kind="locked" message={message} onBack={backToMap} />;
     }
+    // 同一站內可直接前往下一課。站末優先顯示重點，複習也保留原本的返回路徑。
+    const next = isReview || isLastLessonOfStation(lesson.id) ? undefined :
+      orderedLessonIds[orderedLessonIds.indexOf(lesson.id) + 1];
+    const unlocked = next && canOpenLesson(progress, next) ? findLesson(next) : undefined;
     return (
       <LessonPlayer
         lesson={lesson}
+        nextLesson={unlocked && {
+          title: unlocked.title,
+          start: () => navigate({ name: 'lesson', id: unlocked.id }, { replace: true }),
+        }}
         onComplete={(result) => finishLesson(lesson.id, result)}
         onExit={backToMap}
         onShowStationSummary={stationSummaryAfter(lesson.id)}

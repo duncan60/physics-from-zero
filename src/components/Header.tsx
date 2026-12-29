@@ -1,13 +1,4 @@
-/** 網站標誌：往上丟出去的球畫出的一道弧線。 */
-function LogoIcon(): React.JSX.Element {
-  return (
-    <svg className="site-logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-      <rect width="32" height="32" rx="9" fill="var(--primary)" />
-      <path d="M6 26 Q14 0 24 24" fill="none" stroke="var(--on-primary)" strokeOpacity="0.6" strokeWidth="2" strokeDasharray="2.5 3.2" strokeLinecap="round" />
-      <circle cx="20.1" cy="16.4" r="3.6" fill="var(--on-primary)" />
-    </svg>
-  );
-}
+import { PlanetLogo } from './SpaceArt';
 
 function FlameIcon(): React.JSX.Element {
   return (
@@ -49,7 +40,7 @@ export function Header(props: { xp: number; streak: number; soundOn: boolean; on
     <header className="site-header">
       <div className="container site-header-inner">
         <h1 className="site-title">
-          <LogoIcon />
+          <PlanetLogo />
           <span>從零開始學物理</span>
         </h1>
         <div className="site-header-tools">
@@ -60,7 +51,7 @@ export function Header(props: { xp: number; streak: number; soundOn: boolean; on
               <span className="stat-full">{`連續 ${streak} 天`}</span>
               <span className="stat-short" aria-hidden="true">{`${streak} 天`}</span>
             </li>
-            <li className="stat stat--xp">
+            <li key={xp} className="stat stat--xp">
               <BoltIcon />
               <span>{`${xp} XP`}</span>
             </li>

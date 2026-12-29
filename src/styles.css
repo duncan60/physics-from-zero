@@ -6,18 +6,18 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #f6f8f5;
+  --bg: #f6f7fc;
   --surface: #ffffff;
-  --surface-2: #edf2ec;
-  --text: #17251b;
-  --text-muted: #56655b;
-  --border: #d3ddd4; /* 裝飾用的分隔線 */
-  --border-strong: #7a8b7f; /* 輸入框、按鈕的框線（對比 ≥ 3） */
+  --surface-2: #eff1f8;
+  --text: #202441;
+  --text-muted: #5d6580;
+  --border: #e2e5f0; /* 裝飾用的分隔線 */
+  --border-strong: #848ba4; /* 輸入框、按鈕的框線（對比 ≥ 3） */
 
-  --primary: #15803d; /* 主色：綠。白字 5.0 */
-  --primary-strong: #0f5f2d; /* 按鈕底下的立體陰影 */
-  --primary-soft: #e3f5e8;
-  --primary-text: #13703a; /* 背景上的綠色文字 */
+  --primary: #6150e9; /* 主色 */
+  --primary-strong: #4433bd; /* 按鈕底下的立體陰影 */
+  --primary-soft: #eeebff;
+  --primary-text: #5140ce; /* 背景上的主色文字 */
   --on-primary: #ffffff;
   --focus: #2563eb;
 
@@ -33,8 +33,6 @@
 
   --streak: #ea580c;
   --xp: #ca8a04;
-  --path-line: #c9d5cc; /* 還沒走過的路線（點點） */
-  --path-done: #9fd3b0; /* 已經走過的路線 */
 
   /* 完美（金色）：地圖上的課、完成畫面的「完美！」 */
   --gold: #d29b0c; /* 圓圈外框、徽章 */
@@ -64,7 +62,7 @@
   --vt-shade-opacity: 0.2;
 
   --radius: 14px;
-  --content-width: 560px;
+  --content-width: 680px;
   --gutter: 16px;
 
   /* 勾、叉、完成徽章：用 mask 畫，顏色跟著 background-color（也就是上面的變數）走。 */
@@ -88,18 +86,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1511;
-    --surface: #16201a;
-    --surface-2: #1d2a22;
-    --text: #e5eee8;
-    --text-muted: #a2b3a8;
-    --border: #2b3b31;
-    --border-strong: #5d7465;
+    --bg: #121324;
+    --surface: #1e2036;
+    --surface-2: #2a2d47;
+    --text: #f3f3ff;
+    --text-muted: #b9bcd5;
+    --border: #373b57;
+    --border-strong: #939abc;
 
-    --primary: #15803d;
-    --primary-strong: #0a4a22;
-    --primary-soft: #183a26;
-    --primary-text: #6ee09a;
+    --primary: #6150e9;
+    --primary-strong: #4435b4;
+    --primary-soft: #332e64;
+    --primary-text: #bcb4ff;
     --on-primary: #ffffff;
     --focus: #8ab4ff;
 
@@ -115,8 +113,6 @@
 
     --streak: #fb923c;
     --xp: #facc15;
-    --path-line: #3a5244;
-    --path-done: #2c6e45;
 
     --gold: #f5c542;
     --gold-strong: #8a5d00;
@@ -297,7 +293,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 6px 12px;
-  min-height: 60px;
+  min-height: 76px;
   padding-block: 8px;
 }
 
@@ -306,7 +302,7 @@ button {
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 1.1875rem;
+  font-size: 1.32rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -343,6 +339,8 @@ button {
   white-space: nowrap;
 }
 
+.stat--streak { background: #ff873515; }
+.stat--xp { background: #ffbf111e; }
 .stat svg {
   flex: none;
 }
@@ -354,10 +352,6 @@ button {
 
 .stat--streak svg {
   color: var(--streak);
-}
-
-.stat--zero svg {
-  color: var(--text-muted);
 }
 
 .stat--xp svg {
@@ -404,18 +398,18 @@ button {
   }
 }
 
-/* 手機寬度（到 480px）：拿掉標誌、字和間距小一點、音效開關只留喇叭圖示（「音效：開／關」留給螢幕閱讀器），
+/* 手機寬度（到 480px）：縮小標誌、字和間距小一點、音效開關只留喇叭圖示（「音效：開／關」留給螢幕閱讀器），
    連續天數只顯示「12 天」（有火焰圖示，「連續 12 天」留給螢幕閱讀器），
    網站名稱、連續天數、XP 和音效開關才排得進同一行（390–430px、「12 天」「480 XP」都是）。
    數字很大或螢幕更窄（360px）排不下時，工具列換到下一行靠右，不會有水平捲軸。 */
 @media (max-width: 480px) {
   .site-header-inner {
+    min-height: 64px;
     column-gap: 8px;
   }
 
-  .site-logo {
-    display: none;
-  }
+  .site-logo { width: 30px; height: 30px; }
+  .site-title { gap: 5px; }
 
   .site-title {
     font-size: 1.0625rem;
@@ -479,307 +473,6 @@ button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-
-/* ---- 路線地圖 ---- */
-
-.map {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 20px;
-}
-
-.station:not(.station--soon) {
-  margin-bottom: 20px;
-}
-
-.station-title {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 14px 18px;
-  border-radius: 18px;
-  background-color: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 4px 0 var(--primary-strong);
-}
-
-.station-number {
-  font-size: 0.875rem;
-  font-weight: 700;
-  opacity: 0.9;
-}
-
-.station-name {
-  font-size: 1.375rem;
-  font-weight: 800;
-}
-
-.station--soon {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border: 2px dashed var(--border);
-  border-radius: 18px;
-}
-
-.station--soon .station-title {
-  padding: 0;
-  background: none;
-  color: var(--text-muted);
-  box-shadow: none;
-}
-
-.station--soon .station-name {
-  font-size: 1.0625rem;
-  font-weight: 700;
-}
-
-.station-soon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background-color: var(--surface-2);
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* 路線本身：寬度固定 280px（PathMap 設定），置中；SVG 曲線墊在圓圈後面。 */
-.path {
-  position: relative;
-  max-width: 100%;
-  margin: 20px auto 0;
-}
-
-.path-line {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-
-.path-segment {
-  fill: none;
-  stroke: var(--path-line);
-  stroke-width: 8;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 16;
-}
-
-.path-segment--done {
-  stroke: var(--path-done);
-  stroke-width: 6;
-  stroke-dasharray: none;
-}
-
-.path-list {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.path-step {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-.path-node {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-radius: 18px;
-  color: inherit;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.path-node:focus-visible {
-  outline-offset: 4px;
-}
-
-/* 圓圈放在 80px 高的方框正中間（PathMap 的 NODE_CENTER_Y = 40）。 */
-.path-node-circle {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin-block: 8px;
-  border: 3px solid var(--primary);
-  border-radius: 50%;
-  background-color: var(--surface);
-  color: var(--primary-text);
-  transition:
-    transform 120ms ease-out,
-    box-shadow 120ms ease-out;
-}
-
-.path-node-label {
-  margin-top: 2px;
-  padding: 0 8px;
-  border-radius: 8px;
-  background-color: var(--bg); /* 蓋住後面的路線 */
-  font-size: 1rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.path-node-id {
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.path-node-status {
-  margin-top: 4px;
-  padding: 1px 10px;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  background-color: var(--bg);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* 已完成：淺綠底、打勾 */
-.path-node--completed .path-node-circle {
-  background-color: var(--primary-soft);
-}
-
-.path-node--completed .path-node-status {
-  background-color: var(--primary-soft);
-  color: var(--primary-text);
-}
-
-/* 目前這一課：比較大、實心、外圈有光暈、狀態是實心的「可以上」 */
-.path-node--current .path-node-circle {
-  width: 76px;
-  height: 76px;
-  margin-block: 2px;
-  border-color: var(--primary);
-  background-color: var(--primary);
-  color: var(--on-primary);
-  box-shadow:
-    0 4px 0 var(--primary-strong),
-    0 0 0 7px var(--primary-soft);
-}
-
-.path-node--current .path-node-circle svg {
-  width: 34px;
-  height: 34px;
-}
-
-.path-node--current .path-node-title {
-  font-size: 1.0625rem;
-}
-
-.path-node--current .path-node-status {
-  background-color: var(--primary);
-  color: var(--on-primary);
-}
-
-/* 已解鎖、但不是目前這一課（只有進度資料不連續時才會出現） */
-.path-node--available .path-node-status {
-  border-color: var(--primary);
-  color: var(--primary-text);
-}
-
-/* 鎖住：灰色、虛線框、鎖頭 */
-.path-node--locked .path-node-circle {
-  border-style: dashed;
-  border-color: var(--border-strong);
-  background-color: var(--surface-2);
-  color: var(--text-muted);
-}
-
-.path-node--locked .path-node-title {
-  color: var(--text-muted);
-}
-
-.path-node--locked .path-node-status {
-  background-color: var(--surface-2);
-  color: var(--text-muted);
-}
-
-/* 完美：金色圓圈、星星、金色的「完美」標籤；圓圈上不時滑過一道光澤 */
-.path-node--perfect .path-node-circle {
-  position: relative;
-  overflow: hidden;
-  border-color: var(--gold);
-  background-color: var(--gold-soft);
-  color: var(--gold-text);
-  box-shadow: 0 4px 0 var(--gold-strong);
-}
-
-.path-node--perfect .path-node-circle::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(115deg, transparent 30%, var(--sheen) 50%, transparent 70%);
-  transform: translateX(-120%);
-  pointer-events: none;
-}
-
-.path-node--perfect .path-node-status {
-  border-color: var(--gold-strong);
-  background-color: var(--gold-chip);
-  color: var(--on-gold);
-}
-
-@keyframes path-sheen {
-  0%,
-  65% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .path-node--perfect .path-node-circle::after {
-    animation: path-sheen 4s ease-in-out infinite;
-  }
-}
-
-@media (hover: hover) {
-  a.path-node:hover .path-node-circle {
-    transform: translateY(-2px);
-  }
-}
-
-a.path-node:active .path-node-circle {
-  transform: translateY(2px);
-}
-
-@keyframes path-halo {
-  0%,
-  100% {
-    box-shadow:
-      0 4px 0 var(--primary-strong),
-      0 0 0 7px var(--primary-soft);
-  }
-  50% {
-    box-shadow:
-      0 4px 0 var(--primary-strong),
-      0 0 0 12px var(--primary-soft);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .path-node--current .path-node-circle {
-    animation: path-halo 2.4s ease-in-out infinite;
-  }
 }
 
 /* ---- 找不到課程、還沒解鎖 ---- */
@@ -1183,9 +876,9 @@ a.path-node:active .path-node-circle {
 
 /* 課程名稱在上、進度條在下；兩行加起來不比「離開」高，上方固定列的高度不變。 */
 .lp-topbar-main {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   flex: 1;
-  flex-direction: column;
   gap: 6px;
   min-width: 0; /* 課程名稱太長時才能用「…」截斷，不會把版面撐寬 */
 }
@@ -1202,7 +895,7 @@ a.path-node:active .path-node-circle {
 }
 
 .lp-progress {
-  height: 14px;
+  height: 10px;
   overflow: hidden;
   border-radius: 999px;
   background-color: var(--surface-2);
@@ -1212,12 +905,13 @@ a.path-node:active .path-node-circle {
 .lp-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background-color: var(--primary);
-  transition: width 350ms ease-out;
+  background: linear-gradient(90deg,#8a72ff,var(--primary));
+  transition: width 420ms cubic-bezier(.16,1,.3,1);
 }
 
 /* 進度條和「連續答對 N 題！」在同一列；高度固定，提示出現時上方固定列不會跳動。 */
 .lp-progress-row {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   min-height: 18px;
@@ -1288,7 +982,7 @@ a.path-node:active .path-node-circle {
   }
 }
 
-/* 答對：題目區往上彈一下（只上下移動，不放大，窄螢幕不會出現水平捲軸） */
+/* 答對時只讓勾號彈起，閱讀中的題目保持穩定。 */
 @keyframes lp-bounce {
   0%,
   55%,
@@ -1304,7 +998,7 @@ a.path-node:active .path-node-circle {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lp-bounce {
+  .lp-bounce .lp-feedback-title::before {
     animation: lp-bounce 460ms ease-out;
   }
 }
@@ -1457,6 +1151,7 @@ a.path-node:active .path-node-circle {
   font-size: 1.0625rem;
   line-height: 1.5;
   cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, box-shadow 150ms;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1471,15 +1166,15 @@ a.path-node:active .path-node-circle {
 
 .lp-option-input {
   flex: none;
-  width: 22px;
-  height: 22px;
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  opacity: 0;
   margin: 0;
-  accent-color: var(--primary);
+  cursor: inherit;
 }
 
-.lp-option-input:disabled {
-  opacity: 1;
-}
+.lp-option-input:disabled { pointer-events: none; }
 
 .lp-option-label {
   flex: 1;
@@ -2030,7 +1725,7 @@ a.path-node:active .path-node-circle {
   margin: 0 auto;
 }
 
-/* 力的箭頭和它的標示用藍色，和綠色的購物車分得開 */
+/* 力的箭頭和它的標示用藍色，與紫色購物車區分 */
 .lp-cart-force {
   fill: var(--info);
 }
@@ -2437,9 +2132,8 @@ a.path-node:active .path-node-circle {
   border-left: 4px solid var(--info-border);
 }
 
-.lp-guide::before {
-  content: '一步一步來';
-  content: '一步一步來' / ''; /* 區域本身已經有 aria-label，螢幕閱讀器不必再念一次 */
+.guide-position {
+  margin: 0;
   display: inline-block;
   margin-bottom: 12px;
   padding: 2px 12px;
@@ -2735,3 +2429,163 @@ a.path-node:active .path-node-circle {
 .sim-panel .lp-button + .lp-slider-head {
   margin-top: 16px;
 }
+
+/* 課程共用視覺層，模擬及圖表維持各自的座標系。 */
+.lp-player { padding-top: 12px; }
+.lp-topbar { gap: 20px; padding: 12px 0; }
+.lp-exit { background: var(--surface); border-width: 1px; gap: 8px; }
+.lp-exit::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+.step-heading { display: flex; align-items: center; gap: 10px; }
+.lp-title { font-size: 1.09rem; color: var(--text); }
+.step-counter {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: .88rem;
+  font-weight: 650;
+}
+.lp-stage {
+  background: var(--surface);
+  padding: 28px 36px 12px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 10px 30px #29266908;
+  scroll-margin-top: 86px;
+}
+.step-heading {
+  margin-bottom: 19px;
+  font-size: .92rem;
+  font-weight: 750;
+  color: var(--primary-text);
+}
+.step-heading > svg:not(.buddy) { width: 26px; height: 26px; }
+.step-heading strong {
+  border-radius: 10px;
+  padding: 3px 10px;
+  background: var(--primary-soft);
+}
+.choice-help {
+  margin-left: auto;
+  font-weight: 500;
+  font-size: .82rem;
+  color: var(--text-muted);
+}
+.lp-prompt, .lp-sim-prompt { font-size: 1.22rem; line-height: 1.75; margin-bottom: 24px; }
+.option-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: var(--surface-2);
+  border-radius: 9px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.lp-option--selected .option-key { background: var(--primary); color: white; }
+.lp-option--correct .option-key { background: #13703a; color: white; }
+.lp-option--wrong .option-key { background: #b04510; color: white; }
+.lp-option--selected:not(.lp-option--correct,.lp-option--wrong)::after {
+  content: '';
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--primary);
+  margin-inline: 5px;
+}
+.lp-report { justify-content: center; margin: 10px 0 0; }
+.lp-stage .lp-button { scroll-margin-block: 96px 24px; }
+.lp-stage .lp-actions > .lp-button { min-height: 52px; }
+.lp-feedback:not(:empty) { border-radius: 16px; padding: 16px 20px; }
+.lp-complete { margin-top: 28px; padding-block: 42px; }
+.lp-stage:not(:has(.lp-report)) { padding-bottom: 28px; }
+.summary-title { color: var(--primary-text); }
+.summary-part .summary-list { border-radius: 18px; }
+.summary-part-title { font-size: 1.25rem; }
+.site-footer { text-align: center; }
+@media (max-width: 640px), (pointer: coarse) {
+  .choice-help { display: none; }
+}
+@media (max-width: 640px) {
+  .lp-player { padding-top: 0; }
+  .lp-topbar { gap: 12px; margin-bottom: 4px; }
+  .lp-stage { padding: 20px 16px 6px; border-radius: 19px; margin-inline: -5px; }
+  .lp-prompt, .lp-sim-prompt { font-size: 1.08rem; line-height: 1.65; margin-bottom: 16px; }
+  .step-heading { margin-bottom: 14px; }
+  .lp-option { padding: 10px 12px; gap: 10px; font-size: 1rem; }
+  .lp-complete { padding-top: 32px; }
+  .lp-actions { margin-top: 18px; }
+  .lp-guide { padding-left: 8px; }
+  .lp-feedback:not(:empty) { padding: 12px; }
+}
+@media (max-width: 370px) {
+  .site-header-inner { padding-inline: 10px; }
+  .site-title { font-size: .93rem; }
+  .stat { padding: 3px; gap: 1px; }
+  .site-logo { width: 26px; }
+  .stat svg { width: 16px; }
+  .lp-stage { padding-inline: 10px; }
+}
+@media (max-width: 340px) {
+  .site-logo { display: none; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pop {
+  from { transform: scale(.8); opacity: .55; }
+  65% { transform: scale(1.06); }
+}
+@keyframes feedback-in {
+  from { opacity: .4; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-stage, .lp-guide-step, .summary { animation: enter .24s ease-out; }
+  .lp-feedback:not(:empty), .lp-hint:not(:empty), .lp-note:not(:empty) { animation: feedback-in .22s ease-out; }
+  .lp-option--selected .option-key, .lp-option--selected::after,
+  .lp-match-item--matched::after, .lp-formula-row .lp-tile, .lp-cell--correct input,
+  .lp-complete-xp, .stat--xp { animation: pop .28s ease-out; }
+}
+@media (forced-colors: active) {
+  .lp-option-input { position: static; width: 22px; height: 22px; opacity: 1; }
+  .lp-option--selected { outline: 2px solid Highlight; }
+}
+
+.step-heading .buddy { width: 54px; height: 56px; margin: -8px 0; }
+.xp-gain {
+  color: var(--combo-text);
+  background: var(--combo-soft);
+  border-radius: 14px;
+  padding: 4px 11px;
+  font-weight: 800;
+  margin-left: auto;
+}
+.lp-complete { position: relative; }
+.lp-complete > .buddy { display: block; width: 144px; height: 150px; margin: 0 auto 8px; }
+.lp-complete::before { position: absolute; width: 46px; height: 46px; left: calc(50% + 38px); top: 46px; }
+@media (max-width: 640px) {
+  .step-heading { gap: 6px; font-size: .82rem; flex-wrap: wrap; }
+  .step-heading .buddy { width: 40px; height: 46px; }
+  .step-heading strong { padding-inline: 6px; }
+  .step-heading > svg:not(.buddy) { display: none; }
+  .xp-gain { padding-inline: 7px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .buddy-arm { transform-origin: 104px 97px; }
+  .buddy--wave .buddy-arm, .buddy--cheer .buddy-arm { animation: wave .5s ease-in-out 4; }
+  .buddy--think { rotate: -12deg; transition: rotate .3s; }
+  .buddy--cheer { animation: cheer .64s ease-out; }
+  .xp-gain { animation: pop .38s ease-out; }
+  .buddy-eyes { transform-origin: 75px 62px; animation: blink 4.5s 2; }
+}
+@keyframes blink { 47%,53% { transform: scaleY(1); } 50% { transform: scaleY(.1); } }
+@keyframes wave { 50% { transform: rotate(-38deg); } }
+@keyframes cheer { 40% { transform: translateY(-9px) rotate(12deg); } 75% { transform: rotate(-7deg); } }

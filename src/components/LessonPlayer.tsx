@@ -1,3 +1,7 @@
+import type { KeyboardEvent } from 'react';
+import { OrbitBuddy } from './OrbitBuddy';
+import { XP_PER_FIRST_TRY } from '../lib/progress';
+import { StationIcon } from './SpaceArt';
 import { useEffect, useId, useRef, useState } from 'react';
 import { COMBO_START, accuracy, emptyStats, formatDuration, isPerfect, lessonXp, recordQuestion } from '../lib/game';
 import type { RunStats } from '../lib/game';
@@ -20,6 +24,30 @@ import { useSound } from './SoundContext';
 import { ConceptView } from './steps/ConceptView';
 import { useActionGuard } from './useActionGuard';
 import { useReducedMotion } from './useReducedMotion';
+
+const stepNames: Record<Step['kind'], string> = {
+  concept: '觀念筆記', sim: '互動實驗', choice: '單選題', match: '配對題',
+  number: '數字題', table: '填表題', formula: '拼算式', slider: '滑桿題',
+};
+
+// 只回應題目容器或單選鈕上的按鍵。沿用原生單選鈕與主要按鈕，保留防連點。
+function choiceShortcut(event: KeyboardEvent<HTMLDivElement>): void {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing ||
+      event.keyCode === 229 || event.repeat || !(event.target instanceof HTMLElement) ||
+      !event.target.matches('.lp-stage, .lp-guide-step, .lp-option-input')) return;
+  const card = event.currentTarget.querySelector('.lp-card--choice.lp-card--answering');
+  if (!card) return;
+  if (event.key === 'Enter' && card.querySelector('input:checked')) {
+    event.preventDefault();
+    card.querySelector<HTMLButtonElement>('.lp-button--primary')?.click();
+  } else if (/^[1-9]$/.test(event.key)) {
+    const option = card.querySelectorAll<HTMLInputElement>('.lp-option-input')[Number(event.key) - 1];
+    if (!option) return;
+    event.preventDefault();
+    option.focus();
+    option.click();
+  }
+}
 
 /** 上完一課的成績：完成畫面出現時交給 `onComplete`。 */
 export interface LessonResult {
@@ -50,6 +78,7 @@ interface Props {
    * App 只在上完一站的最後一課、而且那一站有重點與複習時才給。
    */
   onShowStationSummary?: () => void;
+  nextLesson?: { title: string; start: () => void };
   /**
    * 從第幾步開始（從 0 算起，預設 0）。本機預覽頁用來直接跳到某一步：前面的步驟不出現，進度條也從那裡算。
    * 超過最後一步就停在最後一步；負數、小數、NaN 當作 0。換了 startAt 就整個重新開始。
@@ -207,8 +236,9 @@ function CompleteView(props: {
   isReview: boolean;
   onExit: () => void;
   onShowStationSummary?: () => void;
+  nextLesson?: { title: string; start: () => void };
 }): React.JSX.Element {
-  const { lesson, result, isReview, onExit, onShowStationSummary } = props;
+  const { lesson, result, isReview, onExit, onShowStationSummary, nextLesson } = props;
   const reducedMotion = useReducedMotion();
   // 最後一題連點「繼續」時，第二下不會直接按到「回到地圖」，一路按出這一課（進度在完成畫面出現時就回報了）。
   const guard = useActionGuard();
@@ -216,6 +246,7 @@ function CompleteView(props: {
     <section className="lp-player" aria-label={lesson.title}>
       {result.perfect && !reducedMotion && <Confetti />}
       <div ref={focusOnMount} tabIndex={-1} className={result.perfect ? 'lp-stage lp-complete lp-complete--perfect' : 'lp-stage lp-complete'}>
+        <OrbitBuddy mood="cheer" />
         <h2 className="lp-complete-title">{isReview ? '完成複習' : '完成這一課'}</h2>
         {result.perfect && <p className="lp-perfect">完美！</p>}
         <p className="lp-complete-xp">{isReview ? `本次複習獲得 ${result.xp} XP` : `本課獲得 ${result.xp} XP`}</p>
@@ -229,7 +260,12 @@ function CompleteView(props: {
               看本站重點
             </button>
           )}
-          <button type="button" {...guard(onExit, onShowStationSummary === undefined ? 'lp-button lp-button--primary' : 'lp-button')}>
+          {nextLesson && (
+            <button type="button" {...guard(nextLesson.start, 'lp-button lp-button--primary')}>
+              下一關 · {nextLesson.title}
+            </button>
+          )}
+          <button type="button" {...guard(onExit, !nextLesson && onShowStationSummary === undefined ? 'lp-button lp-button--primary' : 'lp-button')}>
             回到地圖
           </button>
         </div>
@@ -270,6 +306,7 @@ function LessonRun({
   onComplete,
   onExit,
   onShowStationSummary,
+  nextLesson,
   startAt,
   showReportLinks = true,
   isReview = false,
@@ -295,7 +332,7 @@ function LessonRun({
   const [guideDone, setGuideDone] = useState(false);
   // 只算題目的作答統計，每一題結束時更新；從存檔接著做時從存檔的統計接著算。
   const [stats, setStats] = useState<RunStats>(() => saved?.stats ?? emptyStats());
-  // 剛答對：題目區小彈跳（動畫在 CSS，減少動態效果時不動）。換步驟時清掉。
+  // 剛答對：勾號小彈跳（動畫在 CSS，減少動態效果時不動）。換步驟時清掉。
   const [bounce, setBounce] = useState(false);
   // 從存檔接著做時，上方「從上次的第 N 步繼續」的那一步（從 0 算起）；進到下一步就收起來。
   const [resumedAt, setResumedAt] = useState<number | null>(() => saved?.nextStep ?? null);
@@ -319,7 +356,10 @@ function LessonRun({
   const percent = accuracy(stats);
   // 一打開就是完成畫面（沒有步驟）時是 0。
   const durationMs = endedAt === null ? 0 : Math.max(0, endedAt - startedAt);
-  const combo = missed ? 0 : stats.combo;
+  // 答對就顯示這一題的連擊與加分，按繼續才寫入統計。重試不給首次答對獎勵。
+  const pending = bounce && !missed ? recordQuestion(stats, true) : null;
+  const gained = pending ? XP_PER_FIRST_TRY + pending.comboXp - stats.comboXp : 0;
+  const combo = missed ? 0 : pending?.combo ?? stats.combo;
   const showCombo = combo >= COMBO_START;
 
   // 完成畫面一出現就回報。reported 保證只回報一次：完成畫面重新渲染（App 每次都傳新的 onComplete）、
@@ -371,7 +411,7 @@ function LessonRun({
     advance(nextStats);
   }
 
-  // 每次「檢查」（配對是每配一次）的結果：播音效；答對了題目區彈一下；答錯了這一題就不是一次答對。
+  // 每次「檢查」（配對是每配一次）的結果：播音效；答對了勾號彈一下；答錯了這一題就不是一次答對。
   // 這一題第一次答錯時存一次（位置還是這一題）：離開再回來，這一題重新作答也不算一次答對。
   function handleCheck(outcome: CheckOutcome): void {
     play(outcome === 'wrong' ? 'wrong' : 'correct');
@@ -382,7 +422,7 @@ function LessonRun({
     if (outcome === 'correct') setBounce(true);
   }
 
-  // 引導裡的題目只播音效：不影響這一題的統計（已經答錯過了），也不讓題目區彈跳（回到原題時才不會一出現就彈）。
+  // 引導裡的題目只播音效：不影響這一題的統計（已經答錯過了），也不讓勾號彈跳（回到原題時才不會一出現就彈）。
   function handleGuideCheck(outcome: CheckOutcome): void {
     play(outcome === 'wrong' ? 'wrong' : 'correct');
   }
@@ -424,6 +464,7 @@ function LessonRun({
         isReview={isReview}
         onExit={onExit}
         onShowStationSummary={onShowStationSummary}
+        nextLesson={nextLesson}
       />
     );
   }
@@ -472,9 +513,8 @@ function LessonRun({
           離開
         </button>
         <div className="lp-topbar-main">
-          <p id={titleId} className="lp-title">
-            {lesson.title}
-          </p>
+          <p id={titleId} className="lp-title">{lesson.title}</p>
+          <span className="step-counter">第 {index + 1} / {total} 步</span>
           <div className="lp-progress-row">
             <div
               className={showCombo ? 'lp-progress lp-progress--combo' : 'lp-progress'}
@@ -507,7 +547,16 @@ function LessonRun({
         className={bounce ? 'lp-stage lp-bounce' : 'lp-stage'}
         aria-describedby={resumedAt !== null ? resumeTextId : undefined}
         hidden={confirmingExit}
+        onKeyDown={choiceShortcut}
       >
+        <div className="step-heading">
+          <OrbitBuddy mood={bounce ? 'cheer' : missed ? 'think' : 'ready'} />
+          <StationIcon id={Number(lesson.id.split('-')[isReview ? 1 : 0]) || 1} />
+          {!isReview && <span>{lesson.id}</span>}
+          <strong>{inGuide ? '解題引導' : stepNames[step.kind]}</strong>
+          {pending && <span className="xp-gain">+{gained} XP</span>}
+          {!bounce && !inGuide && step.kind === 'choice' && <span className="choice-help">按數字選擇，Enter 檢查</span>}
+        </div>
         {renderStep(step)}
         {/* 每一步卡片的下方都有「回報問題」；引導裡的步驟由 GuideRunner 放它自己的（用引導步驟自己的 id）。 */}
         {!inGuide && showReportLinks && <ReportLink lessonId={lesson.id} lessonTitle={lesson.title} stepId={step.id} stepKind={step.kind} />}

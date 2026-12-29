@@ -1,7 +1,11 @@
-import { useId } from 'react';
+import { useId, useRef, useState, useEffect, useMemo } from 'react';
 import type { MouseEvent } from 'react';
 import { orderedLessonIds, reviewLessonId, reviewOf, reviewStationOf, stations } from '../content/stations';
-import { isLessonUnlocked } from '../lib/progress';
+import { OrbitBuddy } from './OrbitBuddy';
+import { useReducedMotion } from './useReducedMotion';
+import { SpaceScene, StationIcon } from './SpaceArt';
+import { loadRun } from '../lib/runs';
+import { getStorage, isLessonUnlocked } from '../lib/progress';
 import type { Progress } from '../lib/progress';
 import type { Lesson, Station } from '../lib/types';
 import { routeToHash } from '../lib/router';
@@ -85,27 +89,6 @@ function nodeStates(progress: Progress): Map<string, LessonState> {
   return states;
 }
 
-// ---- 蜿蜒的路線：每一課一列，左右錯開，用 SVG 曲線把圓圈連起來 ----
-const PATH_WIDTH = 280; // 360px 寬的手機扣掉左右 16px 還放得下
-const ROW_HEIGHT = 152;
-const NODE_CENTER_Y = 40; // 圓圈中心離這一列頂端的距離（圓圈放在 80px 高的方框正中間）
-const OFFSETS = [0, 60, 0, -60]; // 每一列圓圈離中線的水平距離，四列一個循環
-
-function offsetOf(index: number): number {
-  return OFFSETS[index % OFFSETS.length];
-}
-
-function nodeCenter(index: number): { x: number; y: number } {
-  return { x: PATH_WIDTH / 2 + offsetOf(index), y: index * ROW_HEIGHT + NODE_CENTER_Y };
-}
-
-function segmentPath(from: number): string {
-  const a = nodeCenter(from);
-  const b = nodeCenter(from + 1);
-  const bend = ROW_HEIGHT / 2;
-  return `M ${a.x} ${a.y} C ${a.x} ${a.y + bend}, ${b.x} ${b.y - bend}, ${b.x} ${b.y}`;
-}
-
 // ---- 圖示（裝飾用，aria-hidden；狀態一定也有文字） ----
 function CheckIcon(): React.JSX.Element {
   return (
@@ -181,18 +164,49 @@ function NodeLabel(props: { node: PathNodeData }): React.JSX.Element {
 
 function PathNode(props: { node: PathNodeData; state: LessonState; onOpen: (route: Route) => void }): React.JSX.Element {
   const { node, state, onOpen } = props;
+  const [hint, setHint] = useState(false);
+  const run = state === 'current' && node.kind === 'lesson'
+    ? loadRun(getStorage(), node.id, node.lesson.steps.map(step => step.id)) : null;
   const content = (
     <>
       <span className="path-node-circle">
+        <span className="planet-ring" aria-hidden="true" />
         <StateIcon state={state} />
       </span>
-      <NodeLabel node={node} />{' '}
-      <span className="path-node-status">{STATUS_TEXT[state]}</span>
+      <span className="lesson-info">
+        <span>
+          <NodeLabel node={node} />{' '}
+          {state === 'locked' && hint ? <span className="lesson-meta">
+            {node.kind === 'review' ? '完成本站所有課程後解鎖' : `先完成 ${orderedLessonIds[orderedLessonIds.indexOf(node.id) - 1]} 再回來！`}
+          </span> : node.kind === 'lesson' && (
+            <span className="lesson-meta">
+              {run ? `接續第 ${run.nextStep + 1} 步` : `${node.lesson.steps.length} 個步驟`}
+              {node.lesson.steps.some(step => step.kind === 'sim') && <span>互動實驗</span>}
+            </span>
+          )}
+        </span>{' '}
+        {state === 'current' || state === 'available' ? (
+          <span className="start-lesson">
+            <span className="lp-sr-only">{STATUS_TEXT[state]}</span>
+            <span aria-hidden="true">{node.kind === 'review' ? '看重點' : run ? '繼續' : '出發'}</span>
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </span>
+        ) : (
+          <span className="path-node-status">{STATUS_TEXT[state]}</span>
+        )}
+      </span>
     </>
   );
 
   if (state === 'locked') {
-    return <div className={`path-node path-node--${state}`}>{content}</div>;
+    return (
+      <button type="button" className="path-node path-node--locked"
+        aria-expanded={hint} onClick={() => setHint(!hint)} onBlur={() => setHint(false)}>
+        {content}
+      </button>
+    );
   }
 
   // 課程打開那一課；本站重點與複習打開總結頁（從總結頁再按「開始複習」）。
@@ -215,66 +229,197 @@ function isDone(state: LessonState | undefined): boolean {
   return state === 'completed' || state === 'perfect';
 }
 
-function StationPath(props: { station: Station; states: Map<string, LessonState>; onOpen: (route: Route) => void }): React.JSX.Element {
-  const { station, states, onOpen } = props;
-  const nodes = pathNodes(station);
-  const height = nodes.length * ROW_HEIGHT;
-  return (
-    <div className="path" style={{ width: PATH_WIDTH, height }}>
-      <svg className="path-line" width={PATH_WIDTH} height={height} viewBox={`0 0 ${PATH_WIDTH} ${height}`} aria-hidden="true" focusable="false">
-        {nodes.slice(0, -1).map((node, i) => (
-          <path key={node.id} d={segmentPath(i)} className={isDone(states.get(node.id)) ? 'path-segment path-segment--done' : 'path-segment'} />
-        ))}
-      </svg>
-      <ol className="path-list">
-        {nodes.map((node, i) => {
-          // 用一邊的 padding 把置中的圓圈往左右推（不用 transform，transform 會把整列推出畫面、出現水平捲軸）。
-          const offset = offsetOf(i);
-          const style = { height: ROW_HEIGHT, paddingLeft: Math.max(0, 2 * offset), paddingRight: Math.max(0, -2 * offset) };
-          return (
-            <li key={node.id} className="path-step" style={style}>
-              <PathNode node={node} state={states.get(node.id) ?? 'locked'} onOpen={onOpen} />
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
+const introductions = [
+  '從公車上的一顆球，探索速度和加速度。',
+  '推一下小車，看看力怎麼改變運動。',
+  '跟著落下的球，追蹤能量的去向。',
+  '從繩上的波到耳邊的聲音，再探索熱的傳遞。',
+  '接上電路，看看電流和磁場如何相互影響。',
+  '改變一束光的方向，解開透鏡成像的祕密。',
+  '從一顆光子出發，探索原子和相對論。',
+];
 
-function StationSection(props: { station: Station; states: Map<string, LessonState>; onOpen: (route: Route) => void }): React.JSX.Element {
-  const { station, states, onOpen } = props;
+type MapProps = { progress: Progress; onOpen: (route: Route) => void };
+
+function StationSection({ station, states, onOpen }: {
+  station: Station; states: Map<string, LessonState>; onOpen: MapProps['onOpen'];
+}): React.JSX.Element {
   const titleId = useId();
-  const comingSoon = station.lessons.length === 0;
+  const [showStars, setShowStars] = useState(false);
+  const starsId = useId();
+  const nodes = pathNodes(station);
+  const stars = nodes.filter(node => states.get(node.id) === 'perfect').length;
+  const challenge = nodes.find(node => {
+    const state = states.get(node.id);
+    return state === 'completed' || state === 'current' || state === 'available';
+  });
+  const count = station.lessons.filter(l => isDone(states.get(l.id))).length;
+  const total = station.lessons.length;
+  const locked = total > 0 && station.lessons.every(l => states.get(l.id) === 'locked');
   return (
-    <section className={comingSoon ? 'station station--soon' : 'station'} aria-labelledby={titleId}>
-      <h2 id={titleId} className="station-title">
-        <span className="station-number">{`第 ${station.id} 站`}</span> <span className="station-name">{station.title}</span>
-      </h2>
-      {comingSoon ? (
-        <p className="station-soon">
-          <LockIcon size={18} />
-          <span>即將推出</span>
-        </p>
-      ) : (
-        <StationPath station={station} states={states} onOpen={onOpen} />
+    <section id={`station-${station.id}`} className="station" aria-labelledby={titleId} tabIndex={-1}>
+      <div className="station-banner">
+        <SpaceScene />
+        <div className="station-copy">
+          <h2 id={titleId} className="station-title">
+            <span className="station-number">{`第 ${station.id} 站`}</span> <span className="station-name">{station.title}</span>
+          </h2>
+          <p>{introductions[station.id - 1]}</p>
+          {total === 0 ? <span>即將推出</span> : (
+            <div className="station-progress">
+              <span className="map-meter"><span style={{ width: `${count / total * 100}%` }} /></span>
+              <span>{count} / {total} 課</span>
+            </div>
+          )}
+        </div>
+      </div>
+      {total > 0 && (
+        <>
+          <div className="station-heading">
+            <span>{locked ? '完成上一站的課程後解鎖' : `${total} 堂課${nodes.length > total ? ' · 1 次複習' : ''}`}</span>
+            <button type="button" className="star-count" aria-expanded={showStars} aria-controls={starsId}
+              onClick={() => setShowStars(!showStars)}>
+              <StarIcon /> 集星任務 {stars} / {nodes.length}
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          <div className="star-mission" id={starsId} hidden={!showStars}>
+            {showStars && (
+              <>
+                <p>{stars === nodes.length ? '整片星空都被你點亮了！' : '一關裡每道題都一次答對，就能點亮一顆星。複習也有一顆！'}</p>
+                <div className="collectibles">
+                  {nodes.map(node => {
+                    const name = node.kind === 'review' ? '複習' : node.id;
+                    const state = states.get(node.id);
+                    const earned = state === 'perfect';
+                    return (
+                      <button key={node.id} type="button" disabled={state === 'locked'}
+                        aria-label={`${name} ${earned ? '已集星' : '未集星'}`}
+                        className={earned ? 'earned' : undefined}
+                        onClick={() => onOpen(node.kind === 'lesson' ? { name: 'lesson', id: node.id } : { name: 'review', stationId: station.id })}>
+                        <StarIcon />{name}
+                      </button>
+                    );
+                  })}
+                </div>
+                {challenge && <p>下一顆星在「{challenge.kind === 'review' ? '本站複習' : challenge.lesson.title}」，點星星就能挑戰。</p>}
+              </>
+            )}
+          </div>
+          <div className="course-space">
+            <div className="map-buddy">
+              <OrbitBuddy mood={locked ? 'think' : count === total ? 'cheer' : 'wave'} />
+            </div>
+            <ol className="path-list">
+              {nodes.map((node, i) => (
+                <li key={node.id} className={`path-step path-step--${node.kind}`}>
+                  {i < nodes.length - 1 && (
+                    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"
+                      className={isDone(states.get(node.id)) ? 'path-segment path-segment--done' : 'path-segment'}>
+                      <path d="M0 0 C0 64 100 36 100 100" vectorEffect="non-scaling-stroke"/>
+                    </svg>
+                  )}
+                  <PathNode node={node} state={states.get(node.id) ?? 'locked'} onOpen={onOpen} />
+                </li>
+              ))}
+            </ol>
+          </div>
+        </>
       )}
     </section>
   );
 }
 
-/**
- * 路線地圖：7 站依序排下來；有課程的站畫出蜿蜒的路線（有複習的站，最後一個節點是「本站重點與複習」），
- * 還沒有課程的站顯示「即將推出」。點了節點呼叫 onOpen，帶著要去的頁面（那一課，或那一站的總結頁）。
- */
-export function PathMap(props: { progress: Progress; onOpen: (route: Route) => void }): React.JSX.Element {
-  const { progress, onOpen } = props;
-  const states = nodeStates(progress);
+/** 導覽不改 hash，上一頁仍按原本的課程紀錄運作。 */
+export function PathMap({ progress, onOpen }: MapProps): React.JSX.Element {
+  const states = useMemo(() => nodeStates(progress), [progress]);
+  const sections = useMemo(() => stations.map(station => (
+    <StationSection key={station.id} station={station} states={states} onOpen={onOpen} />
+  )), [states, onOpen]);
+  const completed = orderedLessonIds.filter(id => isDone(states.get(id))).length;
+  const current = stations.find(station => station.lessons.some(l => states.get(l.id) === 'current'));
+  const [active, setActive] = useState(current?.id ?? 1);
+  const nav = useRef<HTMLDivElement>(null);
+  const map = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const root = map.current;
+    if (!root) return;
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('.station'));
+    function sync() {
+      const threshold = Math.max(140, window.innerHeight * 0.25);
+      const visible = sections.filter(section => section.getBoundingClientRect().top <= threshold);
+      const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      if (visible.length) setActive(atEnd ? stations[stations.length - 1].id : stations[visible.length - 1].id);
+    }
+    // App 換頁後會先回到頂端。只在進入地圖時定位，跨頁籤同步進度不打斷瀏覽。
+    const frame = requestAnimationFrame(() => {
+      const next = root.querySelector<HTMLElement>('[aria-current="step"]');
+      if (next && next.getBoundingClientRect().bottom > window.innerHeight - 16 && window.scrollY === 0) {
+        const station = next.closest<HTMLElement>('.station');
+        if (station && next.getBoundingClientRect().bottom - station.getBoundingClientRect().top < window.innerHeight - 100) {
+          station.scrollIntoView?.({ block: 'start' });
+        } else next.scrollIntoView?.({ block: 'center' });
+      }
+      sync();
+    });
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    const strip = nav.current;
+    const item = strip?.querySelector<HTMLElement>('[aria-current]');
+    if (!strip || !item) return;
+    if (strip.scrollWidth > strip.clientWidth) {
+      strip.scrollTo({ left: item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
+    }
+  }, [active, reduced]);
+
+  function jump(id: number) {
+    const section = document.getElementById(`station-${id}`);
+    section?.focus({ preventScroll: true });
+    const near = Math.abs(id - active) <= 1;
+    if (!near) setActive(id);
+    section?.scrollIntoView?.({ behavior: reduced || !near ? 'auto' : 'smooth', block: 'start' });
+  }
+
   return (
-    <div className="map">
-      {stations.map((station) => (
-        <StationSection key={station.id} station={station} states={states} onOpen={onOpen} />
-      ))}
+    <div className="map" ref={map}>
+      <nav className="station-nav" aria-label="學習地圖">
+        <div className="nav-title">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+            <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/>
+          </svg>
+          學習地圖
+        </div>
+        <div className="station-strip" ref={nav}>
+          {stations.map(station => (
+            <button key={station.id} type="button" className="station-jump" onClick={() => jump(station.id)}
+              aria-current={active === station.id ? 'location' : undefined}>
+              <span className="station-icon"><StationIcon id={station.id}/></span>
+              <span className="jump-text"><small>第 {station.id} 站</small> {station.title}</span>
+              {station.lessons.length > 0 && (station.lessons.every(l => isDone(states.get(l.id))) ? <CheckIcon/> :
+                station.lessons.every(l => states.get(l.id) === 'locked') ? <LockIcon size={17}/> : <span className="here-dot" />)}
+            </button>
+          ))}
+        </div>
+        <div className="overall">
+          <div>總學習進度 <strong>{completed} / {orderedLessonIds.length} 課</strong></div>
+          <span className="map-meter"><span style={{ width: `${completed / orderedLessonIds.length * 100}%` }} /></span>
+        </div>
+      </nav>
+      <div className="stations">
+        {sections}
+      </div>
     </div>
   );
 }

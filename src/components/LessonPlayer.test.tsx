@@ -2020,3 +2020,24 @@ it('存得進去時「離開」直接離開；這次存不進去才先確認，�
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   expect(onExit).toHaveBeenCalledTimes(2);
 });
+
+it('單選題可用數字和 Enter 作答，首次答對顯示加分，切到數字題後照常輸入', async () => {
+  const { user } = renderPlayer(plainLesson);
+  await user.keyboard('1');
+  expect(screen.getByRole('radio', { name: '選項 A' })).toBeChecked();
+  await user.keyboard('{Enter}');
+  expect(screen.getByText('+5 XP')).toBeVisible();
+  await user.click(button('繼續'));
+  expect(screen.queryByText('+5 XP')).toBeNull();
+  await user.type(screen.getByRole('textbox'), '3');
+  expect(screen.getByRole('textbox')).toHaveValue('3');
+});
+
+it('重試答對仍有回饋，沒有首次加分', async () => {
+  const { user } = renderPlayer(plainLesson);
+  await user.keyboard('2{Enter}');
+  await user.click(button('再試一次'));
+  await user.keyboard('1{Enter}');
+  expect(screen.getByText('答對了')).toBeVisible();
+  expect(screen.queryByText('+5 XP')).toBeNull();
+});
