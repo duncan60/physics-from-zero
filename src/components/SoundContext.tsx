@@ -38,3 +38,7 @@ export function useSound(): (kind: SoundKind) => void {
     [enabled, player],
   );
 }
+
+export function useSoundEnabled(): boolean {
+  return useContext(SoundContext).enabled;
+}

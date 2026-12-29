@@ -4,6 +4,14 @@ import { configDefaults, defineConfig } from 'vitest/config';
 export default defineConfig({
   base: '/physics-from-zero/',
   plugins: [react()],
+  // 課程增加時，讓瀏覽器可以繼續用快取中的 React 和其他相依套件。
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',

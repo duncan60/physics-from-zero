@@ -74,7 +74,7 @@ function makeFakeContext(initialState: AudioContextState | 'interrupted' = 'runn
 }
 
 const asContext = (c: unknown) => c as AudioContext;
-const KINDS: SoundKind[] = ['correct', 'wrong', 'complete'];
+const KINDS: SoundKind[] = ['correct', 'wrong', 'complete', 'reference', 'higher', 'louder'];
 
 describe('createSoundPlayer：沒有可用的 AudioContext', () => {
   it('沒有 AudioContext 或建立時拋出例外，play 不會拋出', () => {
@@ -278,4 +278,15 @@ describe('createSoundPlayer：iOS 的 navigator.audioSession', () => {
     expect(() => createSoundPlayer(() => asContext(ctx)).play('complete')).not.toThrow();
     expect(oscillators.length).toBeGreaterThan(0);
   });
+});
+
+it('4-3 的三個單音各自只改變一項，乙頻率加倍，丙振幅加倍', () => {
+  const { ctx, oscillators, gains } = makeFakeContext();
+  const player = createSoundPlayer(() => asContext(ctx));
+  player.play('reference');
+  player.play('higher');
+  player.play('louder');
+  expect(oscillators.map((osc) => osc.type)).toEqual(['sine', 'sine', 'sine']);
+  expect(oscillators.map((osc) => osc.frequencySet[0][0])).toEqual([250, 500, 250]);
+  expect(gains.map((gain) => Math.max(...gain.values))).toEqual([0.04, 0.04, 0.08]);
 });

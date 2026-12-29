@@ -2664,7 +2664,7 @@ a.path-node:active .path-node-circle {
   }
 }
 
-.energy-lab {
+.sim-panel {
   max-width: 440px;
   margin: 16px auto;
   padding: 12px;
@@ -2674,18 +2674,18 @@ a.path-node:active .path-node-circle {
   text-align: center;
 }
 
-.energy-lab svg {
+.sim-panel svg {
   display: block;
   width: 100%;
   margin-bottom: 8px;
 }
 
-.work-stages {
+.sim-options {
   display: flex;
   gap: 8px;
 }
 
-.work-stages button {
+.sim-options button {
   flex: 1;
   min-height: 44px;
   font: inherit;
@@ -2697,8 +2697,28 @@ a.path-node:active .path-node-circle {
   cursor: pointer;
 }
 
-.work-stages button[aria-pressed="true"] {
+.sim-options button[aria-pressed="true"] {
   color: var(--on-primary);
   border-color: var(--primary);
   background: var(--primary);
+}
+
+.sim-reading {
+  margin: 12px 0;
+  padding: 8px;
+  border-radius: 10px;
+  color: var(--primary-text);
+  background: var(--primary-soft);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-note {
+  margin: 8px 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.sim-panel .lp-button {
+  width: 100%;
 }

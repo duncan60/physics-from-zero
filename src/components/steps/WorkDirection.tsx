@@ -9,8 +9,8 @@ const stages = [
 export function WorkDirection(): React.JSX.Element {
   const [stage, setStage] = useState(stages[0]);
   return (
-    <div className="energy-lab" role="group" aria-label="比較三段搬運">
-      <div className="work-stages">
+    <div className="sim-panel" role="group" aria-label="比較三段搬運">
+      <div className="sim-options">
         {stages.map((item) => (
           <button key={item.name} type="button" aria-pressed={stage === item} onClick={() => setStage(item)}>
             {item.name}
