@@ -79,7 +79,7 @@ const actionReaction: Lesson = {
     {
       kind: 'choice',
       id: 'boat-throw',
-      prompt: '你坐在靜止水面上的小船裡，用力把一顆球往前丟出去。船會怎樣？',
+      prompt: '你抱著球坐在船上，人、船和球原本都靜止。你把球水平往正前方丟出，忽略水和空氣的阻力。球剛離手時，你和船這個整體往哪個方向移動？',
       options: [
         {
           id: 'forward',
@@ -88,18 +88,18 @@ const actionReaction: Lesson = {
         },
         {
           id: 'still',
-          label: '船不會動',
+          label: '留在原地',
           feedback: '船比球重很多，看起來好像不會動，這很自然。不過丟球時你用力推了球。用剛學的想一想：球有沒有也推你？',
         },
         { id: 'backward', label: '往後移動' },
         {
           id: 'wobble',
-          label: '會因為水面的水波，小船搖晃',
-          feedback: '小船可能真的會晃一晃，你觀察得很仔細。不過水波不是主角。想想剛學的：你推東西的時候，那個東西也同時推你。丟球時，你推了誰？',
+          label: '往正側方移動',
+          feedback: '你的手把球往正前方推。球推手的力會偏向側面，還是沿著同一條直線？',
         },
       ],
       answer: 'backward',
-      explanation: '你的手把球往前推，球同時把手往後推，你和船就一起往後移動。',
+      explanation: '手把球往前推，球同時把手往後推。把你和船當成一個整體，球給這個整體向後的推力，所以整體往後移動。',
       guide: [
         {
           kind: 'choice',
@@ -119,7 +119,7 @@ const actionReaction: Lesson = {
         {
           kind: 'choice',
           id: 'boat-direction',
-          prompt: '球把你的手往後推。你和船連在一起，船會往哪裡動？',
+          prompt: '球把你的手往後推。把你和船當成一個原本靜止的整體，忽略阻力，這個整體會往哪裡動？',
           options: [
             { id: 'opposite', label: '往反方向移動，也就是往後' },
             {
@@ -129,16 +129,16 @@ const actionReaction: Lesson = {
             },
           ],
           answer: 'opposite',
-          explanation: '球推手往後，你和船一起往後移動，方向和球相反。',
+          explanation: '球推手往後，你和船這個整體就往後移動，方向和球相反。',
         },
       ],
     },
     {
       kind: 'choice',
       id: 'ball-vs-boat',
-      prompt: '球和船受到的力一樣大。為什麼球飛得很快，船卻只往後動一點點？',
+      prompt: '丟球時，手推球和球推手的力一樣大，作用時間也相同。忽略阻力，為什麼球往前飛得快，你和船這個整體往後移動得慢？',
       options: [
-        { id: 'mass', label: '因為球的質量比船小很多' },
+        { id: 'mass', label: '因為球的質量比人和船的總質量小很多' },
         {
           id: 'mass-and-drag',
           label: '因為球的質量小、阻力小',
@@ -151,7 +151,7 @@ const actionReaction: Lesson = {
         },
       ],
       answer: 'mass',
-      explanation: '力一樣大，質量小的加速度大：a = F ÷ m。就算完全沒有阻力，球還是比船快很多。',
+      explanation: '球和人船整體受到的水平合力一樣大。根據 a = F ÷ m，球的質量小得多，加速度也大得多，所以同一段時間內速度改變得更多。',
       guide: [
         {
           kind: 'concept',
@@ -166,7 +166,7 @@ const actionReaction: Lesson = {
         {
           kind: 'number',
           id: 'ball-vs-boat-accel',
-          prompt: '假設球和船各受到 10 N 的力。球是 1 公斤，船和你加起來是 100 公斤。船的加速度是多少？',
+          prompt: '球和人船整體各受到大小為 10 N 的水平合力。球是 1 公斤，你和船合計 100 公斤。人船整體的加速度大小是多少？',
           answer: 0.1,
           unit: '公尺/秒²',
           wrongAnswers: [
@@ -174,9 +174,9 @@ const actionReaction: Lesson = {
               value: 1000,
               feedback: '力和質量都用上了。不過 10 × 100 是相乘：船比球重那麼多，加速度反而變大了嗎？a = F ÷ m，再算一次。',
             },
-            { value: 10, feedback: '10 公尺/秒² 是球的加速度：10 ÷ 1 = 10。這題問的是船：船和你加起來是幾公斤？' },
+            { value: 10, feedback: '10 公尺/秒² 是球的加速度：10 ÷ 1 = 10。這題問的是人船整體。你和船加起來是幾公斤？' },
           ],
-          explanation: '船是 10 ÷ 100 = 0.1 公尺/秒²，球是 10 ÷ 1 = 10 公尺/秒²，球是船的 100 倍。所以球飛得快，船只動一點點。',
+          explanation: '人船整體的加速度大小是 10 ÷ 100 = 0.1 公尺/秒²，球的是 10 ÷ 1 = 10 公尺/秒²，剛好是前者的 100 倍。',
         },
       ],
     },

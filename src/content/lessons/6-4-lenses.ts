@@ -46,14 +46,14 @@ const lesson: Lesson = {
     {
       kind: 'choice',
       id: 'stamp',
-      prompt: '想透過焦距 10 公分的放大鏡，看見正立放大的郵票。郵票離透鏡多遠最合適？',
+      prompt: '放大鏡的焦距是 10 公分。要讓虛像和郵票位在透鏡的同一側，像在有限距離處、正立且放大，郵票應該離透鏡多遠？',
       options: [
         { id: 'near', label: '5 公分' },
         { id: 'focus', label: '正好 10 公分', feedback: '物體剛好在焦點時，出射光平行。要形成有限距離的虛像，還要靠近或遠離？' },
         { id: 'far', label: '20 公分處', feedback: '兩倍焦距時，像是倒立的。' },
       ],
       answer: 'near',
-      explanation: '5 公分小於焦距，正適合觀察正立放大的虛像。',
+      explanation: '5 公分小於焦距。光線穿過透鏡後發散，反向延長線在郵票這一側相交，形成正立放大的虛像。',
     },
     {
       kind: 'match',

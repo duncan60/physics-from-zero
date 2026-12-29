@@ -18,7 +18,7 @@ const lesson: Lesson = {
       tiles: ['5', '2', '÷', '12', '×'],
       accepted: [['12', '×', '2']],
       wrongForms: [
-        { tokens: ['12', '÷', '2'], feedback: '相除會得到電阻。要算每秒轉換的能量，每秒通過幾庫侖？' },
+        { tokens: ['12', '÷', '2'], feedback: '電壓是每庫侖轉換的能量，電流是每秒通過的庫侖數。怎麼用它們算出每秒轉換的能量？' },
       ],
       answer: 24,
       unit: 'W',

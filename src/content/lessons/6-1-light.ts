@@ -34,7 +34,7 @@ const lesson: Lesson = {
     {
       kind: 'choice',
       id: 'pin',
-      prompt: '把一支筆直立在小孔前，筆尖朝上。小孔後方的屏幕上，筆尖的像在哪裡？',
+      prompt: '把一支筆直立在小孔前，筆尖比小孔高，筆尾比小孔低。在小孔後方的屏幕上，筆尖的像在筆像的哪一端？',
       options: [
         { id: 'top', label: '上方，光不會改變方向', feedback: '把筆尖和小孔連成直線，再延長到屏幕。' },
         { id: 'bottom', label: '在下方' },

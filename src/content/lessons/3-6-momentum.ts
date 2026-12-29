@@ -69,15 +69,15 @@ const lesson: Lesson = {
     {
       kind: 'formula',
       id: 'push-time',
-      prompt: '滑塊在水平直軌上受到向右的固定合力 8 N，持續 3 秒，這段時間移動了 9 公尺。往右為正，合力的衝量是多少？',
+      prompt: '滑塊在水平直軌上受到向右的固定合力 8 N，持續 3 秒，這段時間的位移是往右 9 公尺。往右為正，合力的衝量是多少？',
       tiles: ['9', '×', '8', '÷', '3'],
       accepted: [['8', '×', '3']],
       wrongForms: [
-        { tokens: ['8', '×', '9'], feedback: '力乘同方向的距離算出來是功。看看衝量的單位 N·s，哪個數字是秒？' },
+        { tokens: ['8', '×', '9'], feedback: '力乘沿力方向的位移算出來是功。看看衝量的單位 N·s，哪個數字是秒？' },
       ],
       answer: 24,
       unit: 'N·s',
-      wrongAnswers: [{ value: 72, feedback: '9 是移動的公尺數。看看你拼好的算式，這個力持續了幾秒？' }],
+      wrongAnswers: [{ value: 72, feedback: '9 是向右位移的公尺數。看看你拼好的算式，這個力持續了幾秒？' }],
       explanation: '衝量是 8 × 3 = 24 N·s，動量增加了 24 kg·m/s。8 × 9 = 72 J 則是合力做的功。',
     },
     {

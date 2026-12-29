@@ -46,7 +46,7 @@ const lesson: Lesson = {
     {
       kind: 'number',
       id: 'factor',
-      prompt: '假設地球量到每拍的光路是船內的 1.25 倍。船鐘走了 8 秒，地球參考系裡這段過程經過幾秒？',
+      prompt: '換一次航行。這次地球量到每拍的光路是船內的 1.25 倍。船鐘走了 8 秒，地球參考系裡這段過程經過幾秒？',
       answer: 10,
       unit: '秒',
       wrongAnswers: [
@@ -57,7 +57,7 @@ const lesson: Lesson = {
         {
           kind: 'number',
           id: 'single',
-          prompt: '船上每拍 1 秒，地球量得的光路是 1.25 倍。地球量得一拍幾秒？',
+          prompt: '這次航行中，船上每拍 1 秒，地球量得每拍的光路是船內的 1.25 倍。地球量得一拍幾秒？',
           answer: 1.25,
           unit: '秒',
           explanation: '再把每一拍的時間乘上總拍數。',

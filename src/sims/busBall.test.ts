@@ -88,7 +88,12 @@ describe('ballPosition', () => {
 describe('landingText', () => {
   it('偏差為 0 時寫「落在手上」', () => expect(landingText(0)).toBe('落在手上'));
   it('浮點誤差也算落在手上', () => expect(landingText(1e-12)).toBe('落在手上'));
-  it('四捨五入後是 0.0 也算落在手上', () => expect(landingText(0.04)).toBe('落在手上'));
+  it('拋球後 0.9 秒才煞車，仍能分辨小於 0.05 公尺的前移', () => {
+    const offset = landingOffset(0, 0.9);
+    expect(offset).toBeCloseTo(0.04);
+    expect(landingText(offset)).toBe('落在你前方不到 0.05 公尺');
+    expect(landingText(0.05)).toBe('落在你前方 0.1 公尺');
+  });
   it('四捨五入到小數點後一位', () => {
     expect(landingText(4)).toBe('落在你前方 4.0 公尺');
     expect(landingText(1)).toBe('落在你前方 1.0 公尺');

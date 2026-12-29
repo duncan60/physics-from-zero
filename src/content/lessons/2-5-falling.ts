@@ -16,11 +16,11 @@ const TIME = '2|時間';
 const FIRST = '5|第 1 秒落下';
 const END = '20|最後速度';
 
-// 拼算式：兩塊 2 用途對調（時間拿去除、取平均的 2 拿去乘），數字碰巧一樣。四種寫法共用。
+// 拼算式：兩塊 2 用途對調（時間拿去除、取平均的 2 拿去乘），數字碰巧一樣。各種順序共用。
 const SWAPPED_TWOS =
-  '算出來的數字碰巧一樣，因為兩塊都是 2。不過它們的用途不一樣：你拼的算式裡，標著「時間」的 2 被拿去除，標著「取平均」的 2 被拿去乘。距離 = 平均速度 × 時間：哪一塊 2 該用來取平均？';
+  '算出來的數字碰巧一樣，因為兩塊都是 2。不過它們的用途不一樣：你拼的算式裡，除數用的是「時間」，而「取平均」的 2 卻放在分子。距離 = 平均速度 × 時間：哪一塊 2 該用來取平均？';
 
-// 拼算式：一開始的速度是 0，(20 − 0) 和 (0 + 20) 碰巧一樣。兩種順序共用，所以不提順序。
+// 拼算式：一開始的速度是 0，(20 − 0) 和 (0 + 20) 碰巧一樣。各種順序共用，所以不提順序。
 const SUBTRACTED_ZERO =
   '一開始的速度是 0，減掉 0 不會改變數字，所以這題算出來碰巧一樣。平均速度要找一開始和最後兩個速度的正中間，括號裡該用哪個符號？';
 
@@ -32,7 +32,7 @@ const SAME_EVERY_SECOND =
 const END_TIMES_TWO =
   '20 × 2 是假設球整整 2 秒都保持 20 公尺/秒。不過 20 是 2 秒最後那一刻的速度：球從 0 慢慢加速，這 2 秒內大部分時間都比 20 慢。要先找這 2 秒的平均速度。';
 
-// 拼算式：省略「0 +」的寫法也算對（一開始的速度是 0），算式被接受時顯示一則中性的提醒。兩種順序共用。
+// 拼算式：省略「0 +」的寫法也算對（一開始的速度是 0），算式被接受時顯示一則中性的提醒。各種順序共用。
 const DROPPED_ZERO =
   '這樣寫也對。正式寫法是 (0 + 20) ÷ 2 × 2：括號裡是一開始的速度加上最後的速度。球從靜止放開，一開始的速度是 0，才可以省略「0 +」。';
 
@@ -246,25 +246,30 @@ const falling: Lesson = {
       tiles: ['0', '2', '2', '5', '20', '+', '−', '×', '÷', '(', ')'],
       // 兩塊 2 一塊是取平均、一塊是時間，要標示；5 是第 1 秒落下的距離（陷阱：5 × 2 是假設每一秒落下一樣多）。
       tileLabels: ['一開始速度', '取平均', '時間', '第 1 秒落下', '最後速度', undefined, undefined, undefined, undefined, undefined, undefined],
-      // 先算平均速度再乘時間，或先乘時間再 ÷ 2，都可以；× 和 ÷ 混在一起時不會自動換順序，所以兩種都列出來。
-      // 一開始的速度是 0，省略「0 +」也是對的物理，算對但會提醒正式寫法。看解答顯示第一種完整的寫法。
+      // 速度和、時間與取平均的 2 有三種乘除順序。保留完整式為第一個解答，省略 0 時另給提醒。
       accepted: [
         ['(', START, '+', END, ')', '÷', HALF, '×', TIME],
         [TIME, '×', '(', START, '+', END, ')', '÷', HALF],
+        [TIME, '÷', HALF, '×', '(', START, '+', END, ')'],
         [END, '÷', HALF, '×', TIME],
+        [TIME, '÷', HALF, '×', END],
         [TIME, '×', END, '÷', HALF],
       ],
       acceptedNotes: [
         { tokens: [END, '÷', HALF, '×', TIME], note: DROPPED_ZERO },
         { tokens: [TIME, '×', END, '÷', HALF], note: DROPPED_ZERO },
+        { tokens: [TIME, '÷', HALF, '×', END], note: DROPPED_ZERO },
       ],
       wrongForms: [
         { tokens: ['(', START, '+', END, ')', '÷', TIME, '×', HALF], feedback: SWAPPED_TWOS },
         { tokens: [HALF, '×', '(', START, '+', END, ')', '÷', TIME], feedback: SWAPPED_TWOS },
         { tokens: [END, '÷', TIME, '×', HALF], feedback: SWAPPED_TWOS },
         { tokens: [HALF, '×', END, '÷', TIME], feedback: SWAPPED_TWOS },
+        { tokens: [HALF, '÷', TIME, '×', '(', START, '+', END, ')'], feedback: SWAPPED_TWOS },
+        { tokens: [HALF, '÷', TIME, '×', END], feedback: SWAPPED_TWOS },
         { tokens: ['(', END, '−', START, ')', '÷', HALF, '×', TIME], feedback: SUBTRACTED_ZERO },
         { tokens: [TIME, '×', '(', END, '−', START, ')', '÷', HALF], feedback: SUBTRACTED_ZERO },
+        { tokens: [TIME, '÷', HALF, '×', '(', END, '−', START, ')'], feedback: SUBTRACTED_ZERO },
         { tokens: [FIRST, '×', TIME], feedback: SAME_EVERY_SECOND },
         { tokens: [FIRST, '×', HALF], feedback: SAME_EVERY_SECOND },
         { tokens: [END, '×', TIME], feedback: END_TIMES_TWO },

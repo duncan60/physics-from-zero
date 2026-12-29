@@ -890,7 +890,7 @@ it('1-5 最後一步是公式配對，三對照 spec', () => {
   expect(last.kind === 'match' && last.pairs).toEqual([
     { left: '平均速度', right: '（一開始 + 最後）÷ 2' },
     { left: '加速度', right: '（最後 − 一開始）÷ 時間' },
-    { left: '距離', right: '平均速度 × 時間' },
+    { left: '位移', right: '平均速度 × 時間' },
   ]);
 });
 
@@ -1497,11 +1497,12 @@ describe.each(reviews.map((r) => [r.stationId, r] as const))('第 %i 站的重�
   describe('複習題套用課程的內容檢查', () => lessonContentChecks(reviewAsLesson(review)));
 });
 
-// 「平均速度 × 時間」只有在速度平均地（均勻地）變化時才成立，公式列的名稱不能寫成「速度一直在變」就都適用。
-it('第 1 站複習：「距離 = 平均速度 × 時間」那一列的名稱說明是「速度平均地變化時」', () => {
-  const row = reviewOf(1)?.formulas.find((f) => f.formula === '距離 = 平均速度 × 時間');
-  expect(row, '找不到「距離 = 平均速度 × 時間」那一列').toBeDefined();
-  expect(row?.name).toContain('平均地變化');
+it('第 1 站區分位移和路程，只有用初末速度求平均的公式需要等加速度條件', () => {
+  const rows = reviewOf(1)?.formulas ?? [];
+  expect(rows).toContainEqual({ name: '位移', formula: '位移 = 平均速度 × 時間' });
+  expect(rows).toContainEqual({ name: '路程', formula: '路程 = 平均速率 × 時間' });
+  const average = rows.find((row) => row.formula === '平均速度 =（一開始的速度 + 最後的速度）÷ 2');
+  expect(average?.name).toContain('平均地變化');
 });
 
 // 第 1 站複習涵蓋 1-6：公式、陷阱（上課時真的答過的「10、10」），加上一題帶速度–時間圖的混合題。線底下的面積 = 走了多遠，條件要留著。
@@ -1586,12 +1587,13 @@ it('地球的 g：說約 9.8、這裡取 10，課程和複習都不說「地球�
   expect(reviewOf(2)?.formulas.find((f) => f.name === '重力加速度 g')?.formula).toContain('約 9.8（這裡取 10）');
 });
 
-it('1-5 平均速度的觀念卡：先下定義「走了多遠 ÷ 花了多久」，再說速度均勻地變時才是（一開始 + 最後）÷ 2', () => {
+it('1-5 平均速度的觀念卡：先分清位移和路程，再說速度均勻地變時才是（一開始 + 最後）÷ 2', () => {
   const text = conceptText('1-5', 'average-speed');
-  expect(text).toContain('走了多遠 ÷ 花了多久');
+  expect(text).toContain('平均速度 = 位移 ÷ 時間');
+  expect(text).toContain('平均速率 = 路程 ÷ 時間');
   expect(text).toContain('一路往同一個方向'); // 轉彎、折返時平均速度不是這樣算
   expect(text).toContain('每一秒都變一樣多');
-  expect(text.indexOf('走了多遠')).toBeLessThan(text.indexOf('（一開始的速度 + 最後的速度）÷ 2'));
+  expect(text.indexOf('位移')).toBeLessThan(text.indexOf('（一開始的速度 + 最後的速度）÷ 2'));
 });
 
 it('1-5「為什麼是 ÷ 2」的頭尾配對，寫明是因為速度每一秒變一樣多', () => {
@@ -1744,4 +1746,52 @@ it.each([
   if (step?.kind !== 'formula') throw new Error('找不到拼算式題');
   expect(checkFormula(step, tokens(correct))).toEqual({ correct: true });
   expect(checkFormula(step, tokens(wrong))).toMatchObject({ correct: false, feedback: expect.stringContaining(hint) });
+});
+
+it.each([
+  ['1-5', 'bus-slide', '5', '2', '10', '0', 25],
+  ['review-1', 'pitch-height', '3', '2', '30', '0', 45],
+  ['2-5', 'two-second-distance', '2|時間', '2|取平均', '20|最後速度', '0|一開始速度', 20],
+] as const)('%s 的 %s：先將時間除以二，再乘以初末速度之和', (lessonId, stepId, time, half, speed, zero, distance) => {
+  const step = findStep(lessonId, stepId);
+  if (step?.kind !== 'formula') throw new Error(`${stepId} 不是拼算式`);
+  for (const sum of [['(', speed, '+', zero, ')'], ['(', zero, '+', speed, ')'], [speed]]) {
+    const tokens = [time, '÷', half, '×', ...sum];
+    expect(evaluateFormula(tokens)).toBe(distance);
+    expect(checkFormula(step, tokens)).toEqual({ correct: true });
+    expect(acceptedNote(step, tokens) !== null).toBe(sum.length === 1);
+  }
+  // 數值巧合不能掩蓋取平均用錯運算或積木標示。
+  const wrong = [time, '÷', half, '×', '(', speed, '−', zero, ')'];
+  expect(evaluateFormula(wrong)).toBe(distance);
+  expect(checkFormula(step, wrong)).toMatchObject({ correct: false, feedback: expect.stringContaining('平均速度') });
+});
+
+it('2-5 時間除以二：兩個 2 的用途交換仍有針對性提示', () => {
+  const step = findStep('2-5', 'two-second-distance');
+  if (step?.kind !== 'formula') throw new Error('找不到落下距離的拼算式');
+  for (const sum of [['20|最後速度'], ['(', '0|一開始速度', '+', '20|最後速度', ')']]) {
+    const swapped = ['2|取平均', '÷', '2|時間', '×', ...sum];
+    expect(evaluateFormula(swapped)).toBe(20);
+    expect(checkFormula(step, swapped)).toMatchObject({ correct: false, feedback: expect.stringContaining('取平均') });
+  }
+});
+
+it('最高點引導明訂加速度持續為零的假設，並用重力解釋實際情形', () => {
+  const top = findStep('1-4', 'top-accel');
+  if (top?.kind !== 'choice') throw new Error('找不到最高點題目');
+  const guide = top.guide?.find((s) => s.id === 'top-accel-suppose');
+  if (guide?.kind !== 'choice') throw new Error('找不到最高點引導');
+  expect(guide.prompt).toContain('一直保持為 0');
+  expect(guide.explanation).toContain('重力');
+});
+
+it.each([
+  ['review-5', 'rod', '塑膠棒和布原本都呈電中性', 'loss'],
+  ['6-4', 'stamp', '有限距離', 'near'],
+] as const)('%s 的 %s 在作答前就提供判斷所需的條件', (lessonId, stepId, condition, answer) => {
+  const step = findStep(lessonId, stepId);
+  if (step?.kind !== 'choice') throw new Error(`${stepId} 不是選擇題`);
+  expect(step.prompt).toContain(condition);
+  expect(step.answer).toBe(answer);
 });

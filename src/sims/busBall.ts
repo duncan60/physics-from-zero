@@ -46,8 +46,10 @@ export function landingOffset(throwAt: number, brakeAt: number | null): number {
   return ballPosition(landAt, throwAt, brakeAt).x - busPosition(landAt, brakeAt);
 }
 
-// 結果文字：四捨五入到小數點後一位；偏差小到顯示成 0.0 就當作落在手上。
+// 結果文字：只忽略浮點誤差，保留小於顯示精度的真實偏移。
 export function landingText(offset: number): string {
+  if (Math.abs(offset) < 1e-9) return '落在手上';
+  if (offset < 0.05) return '落在你前方不到 0.05 公尺';
   const rounded = Math.round(offset * 10) / 10;
-  return rounded === 0 ? '落在手上' : `落在你前方 ${rounded.toFixed(1)} 公尺`;
+  return `落在你前方 ${rounded.toFixed(1)} 公尺`;
 }
