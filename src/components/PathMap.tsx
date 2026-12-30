@@ -4,7 +4,8 @@ import type { MouseEvent } from 'react';
 import { orderedLessonIds, reviewLessonId, reviewOf, reviewStationOf, stations } from '../content/stations';
 import { OrbitBuddy } from './OrbitBuddy';
 import { useReducedMotion } from './useReducedMotion';
-import { SpaceScene, StationIcon } from './SpaceArt';
+import { StationScene } from './StationScenes';
+import { StationIcon } from './SpaceArt';
 import { loadRun } from '../lib/runs';
 import { getStorage, isLessonUnlocked } from '../lib/progress';
 import type { Progress } from '../lib/progress';
@@ -171,7 +172,6 @@ function PathNode(props: { node: PathNodeData; state: LessonState; onOpen: (rout
   const content = (
     <>
       <span className="path-node-circle">
-        <span className="planet-ring" aria-hidden="true" />
         <StateIcon state={state} />
       </span>
       <span className="lesson-info">
@@ -231,13 +231,13 @@ function isDone(state: LessonState | undefined): boolean {
 }
 
 const introductions = [
-  '從公車上的一顆球，探索速度和加速度。',
-  '推一下小車，看看力怎麼改變運動。',
-  '跟著落下的球，追蹤能量的去向。',
-  '從繩上的波到耳邊的聲音，再探索熱的傳遞。',
-  '接上電路，看看電流和磁場如何相互影響。',
-  '改變一束光的方向，解開透鏡成像的祕密。',
-  '從一顆光子出發，探索原子和相對論。',
+  '公車等速直行，向上拋的球會落在哪裡？',
+  '同樣的推力，空車和滿車誰加速得快？',
+  '碰撞之後，能量和動量跑去哪了？',
+  '聲音怎麼傳到耳朵？熱又怎麼傳遞？',
+  '電流能產生磁場，移動磁鐵也能發電嗎？',
+  '一束白光穿過稜鏡，怎麼變成了彩虹？',
+  '從原子出發，探索光速與時間。',
 ];
 
 type MapProps = { progress: Progress; onOpen: (route: Route) => void };
@@ -258,9 +258,9 @@ function StationSection({ station, states, onOpen }: {
   const total = station.lessons.length;
   const locked = total > 0 && station.lessons.every(l => states.get(l.id) === 'locked');
   return (
-    <section id={`station-${station.id}`} className="station" aria-labelledby={titleId} tabIndex={-1}>
+    <section id={`station-${station.id}`} className="station" data-station={station.id} aria-labelledby={titleId} tabIndex={-1}>
       <div className="station-banner">
-        <SpaceScene />
+        <StationScene id={station.id} />
         <div className="station-copy">
           <h2 id={titleId} className="station-title">
             <span className="station-number">{`第 ${station.id} 站`}</span> <span className="station-name">{station.title}</span>
@@ -404,7 +404,7 @@ export function PathMap({ progress, onOpen }: MapProps): React.JSX.Element {
         </div>
         <div className="station-strip" ref={nav}>
           {stations.map(station => (
-            <button key={station.id} type="button" className="station-jump" onClick={() => jump(station.id)}
+            <button key={station.id} type="button" className="station-jump" data-station={station.id} onClick={() => jump(station.id)}
               aria-current={active === station.id ? 'location' : undefined}>
               <span className="station-icon"><StationIcon id={station.id}/></span>
               <span className="jump-text"><small>第 {station.id} 站</small> {station.title}</span>

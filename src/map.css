@@ -66,14 +66,11 @@
   border-radius: 13px;
 }
 .station-icon svg { width: 28px; height: 28px; transition: transform .32s cubic-bezier(.2,1.7,.45,1); }
-.station-jump:nth-child(2) .station-icon,
-.station-jump:nth-child(5) .station-icon { background: #ff697a1b; }
-.station-jump:nth-child(3) .station-icon,
-.station-jump:nth-child(6) .station-icon { background: #ffb31820; }
-.station-jump:nth-child(4) .station-icon { background: #299bfd1c; }
-.station-jump:nth-child(7) .station-icon { background: #ab63fb1c; }
-.station-jump[aria-current], .station-jump[aria-current] small { background: var(--primary-soft); color: var(--primary-text); }
-.station-jump:first-child .station-icon { background: #7366ff1c; }
+.station-jump[aria-current] { background: var(--sky); color: var(--ink); }
+.station-jump[aria-current] small { color: inherit; }
+.station-jump .station-icon { background: var(--sky); }
+.station-jump[aria-current] .station-icon { background: #fff; }
+.station-jump .here-dot { background: var(--accent); }
 .station-jump:active .station-icon svg { transform: scale(.86); }
 .overall {
   border-top: 1px solid var(--border);
@@ -101,28 +98,26 @@
   align-items: center;
   min-height: 236px;
   padding: 28px 36px;
-  background: radial-gradient(ellipse at 78% 100%, #9784ff, transparent 60%), linear-gradient(112deg,#4034ac,#5d4bdb 55%,#5948d0);
+  background: radial-gradient(ellipse 43% 95% at 82% 56%,var(--glow),transparent),
+    linear-gradient(110deg,var(--deep) 19%,var(--tone) 92%);
   border-radius: 25px 25px 0 0;
   color: white;
   box-shadow: 0 6px 18px #5042be16;
   overflow: hidden;
   isolation: isolate;
 }
-.station-banner::before {
-  content: '';
+.station-scene {
+  width: min(55%, 413px);
+  height: 100%;
   position: absolute;
-  inset: 0;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  overflow: visible;
   z-index: -1;
-  background: radial-gradient(circle, #ffffff50 1px, transparent 1.5px) 0 0/97px 71px,
-              radial-gradient(circle, #ffffff70 1.5px, transparent 2px) 18px 9px/137px 111px;
+  mask-image: linear-gradient(to right, transparent, black 14%);
 }
-.station:nth-child(2) .station-banner { background: linear-gradient(115deg,#19528a,#2575c2,#6283e8); }
-.station:nth-child(3) .station-banner { background: linear-gradient(115deg,#813e87,#a74392,#eb808b); }
-.station:nth-child(4) .station-banner { background: linear-gradient(115deg,#116064,#11788d,#57b7ce); }
-.station:nth-child(5) .station-banner { background: linear-gradient(115deg,#3a358b,#4760b4,#52a4e7); }
-.station:nth-child(6) .station-banner { background: linear-gradient(115deg,#8d3a5f,#bc504f,#ffad65); }
-.station:nth-child(7) .station-banner { background: linear-gradient(115deg,#2a216b,#6a37aa,#bf76f9); }
-.space-scene { position: absolute; bottom: 0; right: 0; width: min(56%, 455px); height: auto; z-index: -1; overflow: visible; }
 .station-copy { width: 50%; }
 .station-title { margin: 0; }
 .station-number {
@@ -147,16 +142,7 @@
 .station-progress .map-meter span { background: #ffdc68; }
 @media (prefers-reduced-motion: no-preference) {
   .station-nav, .station-banner { animation: enter .38s ease-out; }
-  .map-rocket { animation: liftoff 1s cubic-bezier(.25,.68,.28,1.2), drift 3.8s 1s ease-in-out; }
-  .rocket-flame { transform-origin: 0 62px; animation: jet .32s ease-in-out alternate 14; }
-  .orbit-world { animation: drift 5s ease-in-out reverse; }
-  .station-banner:hover .rocket-flame { animation-duration: .16s; }
-  .station-banner:hover .map-rocket { translate: 10px -10px; }
-  .map-rocket { transition: translate .5s ease; }
 }
-@keyframes liftoff { from { transform: translate(-112px,112px); opacity: 0; } }
-@keyframes drift { 50% { transform: translate(-4px,6px); } }
-@keyframes jet { to { transform: scale(.92, .84); } }
 @media (min-width: 901px) and (max-height: 818px) {
   .station-jump { padding-block: 8px; }
   .nav-title { padding-bottom: 12px; }
@@ -198,7 +184,7 @@
   }
   .station-icon { width: 32px; height: 32px; border-radius: 9px; }
   .station-icon svg { width: 23px; height: 23px; }
-  .station-jump[aria-current] { border-color: var(--primary); }
+  .station-jump[aria-current] { border-color: var(--accent); }
   .station-jump small { font-size: .68rem; margin: 0; }
   .station { scroll-margin-top: 83px; }
 }
@@ -210,20 +196,32 @@
   .station-number { font-size: .78rem; padding: 3px 10px; }
   .station-progress { font-size: .8rem; gap: 8px; }
   .station-progress .map-meter { width: 50%; }
-  .space-scene { bottom: 0; width: 65%; right: -11%; }
-  .orbit-planet { translate: 12px -60px; }
-  .station-copy { width: 56%; }
+  .station-scene { width: min(59%, 324px); right: -4%; }
+  [data-station="3"] .station-scene, [data-station="7"] .station-scene { right: -1%; width: 56%; }
+  [data-station="3"] .station-name { font-size: clamp(1.36rem, 7vw, 1.65rem); }
+  [data-station="2"] .station-name { font-size: clamp(1.16rem, 6vw, 1.65rem); }
+  [data-station="4"] .station-name { font-size: clamp(1rem, 5.2vw, 1.65rem); }
+  .station-copy { width: 54%; }
 }
 
-/* 星球中心和兩段航線的端點共用同一組比例。 */
+/* 主題依站號綁定，破關紀念出現也不會讓配色錯位。 */
+[data-station="1"] { --deep: #183d93; --tone: #358de0; --glow: #73d9ff; --accent: #2064ce; }
+[data-station="2"] { --deep: #075a5a; --tone: #13a98f; --glow: #84eca2; --accent: #007e69; }
+[data-station="3"] { --deep: #81265f; --tone: #de5471; --glow: #ffaf76; --accent: #bf3864; }
+[data-station="4"] { --deep: #064774; --tone: #008eaa; --glow: #22dcca; --accent: #007e95; }
+[data-station="5"] { --deep: #262071; --tone: #304fc7; --glow: #518aff; --accent: #494acd; }
+[data-station="6"] { --deep: #342579; --tone: #47248c; --glow: #7958db; --accent: #7647c3; }
+[data-station="7"] { --deep: #521965; --tone: #942c97; --glow: #df66cb; --accent: #a43495; }
+.map [data-station] {
+  --ink: color-mix(in srgb, var(--accent) 82%, #101239);
+  --sky: color-mix(in srgb, var(--accent) 9%, white);
+  --trail: color-mix(in srgb, var(--accent) 42%, white);
+}
 .station {
-  --sky: #eeedff;
-  --trail: #afa6e8;
   border-radius: 25px;
   background: var(--sky);
   box-shadow: var(--card-shadow);
 }
-.station:nth-child(even) { --sky: #e6f3ff; --trail: #8ebcda; }
 .station-heading {
   display: flex;
   align-items: center;
@@ -279,9 +277,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .star-mission { animation: enter .25s ease-out; }
   .collectibles svg { animation: pop .35s ease-out; }
-  .station:focus .map-rocket { animation: jump-flight .8s ease-out; }
 }
-@keyframes jump-flight { from { transform: translate(-72px,72px); } }
 
 .star-count svg:first-child { color: #ffb513; width: 20px; height: 20px; filter: drop-shadow(0 1px #ce7302); }
 .course-space {
@@ -289,30 +285,8 @@
   isolation: isolate;
   border-radius: 0 0 25px 25px;
   background:
-    radial-gradient(circle at 9% 18%, #fff9, transparent 21%),
-    radial-gradient(ellipse at 93% 80%, #a49cff33, transparent 40%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='364' height='280'%3E%3Cg fill='%239b91ea' opacity='.48'%3E%3Cpath d='M32 61q1 9 8 10q-7 0-8 10q-1-10-8-10q7-1 8-10M234 183q1 7 7 8q-6 1-7 8q-1-7-7-8q6-1 7-8'/%3E%3Ccircle cx='290' cy='81' r='3'/%3E%3Ccircle cx='35' cy='115' r='2'/%3E%3Ccircle cx='215' cy='36' r='2'/%3E%3Ccircle cx='146' cy='151' r='2'/%3E%3Ccircle cx='308' cy='241' r='2.5'/%3E%3C/g%3E%3Cg fill='white'%3E%3Cpath d='M329 117q1 14 12 15q-11 1-12 15q-1-14-12-15q11-1 12-15M110 165q1 9 8 10q-7 1-8 10q-1-9-8-10q7-1 8-10'/%3E%3Ccircle cx='84' cy='100' r='4'/%3E%3Ccircle cx='230' cy='121' r='4'/%3E%3Ccircle cx='126' cy='241' r='4'/%3E%3C/g%3E%3C/svg%3E");
-}
-.course-space::before, .course-space::after {
-  position: absolute;
-  content: '';
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: linear-gradient(140deg,#fbcc92,#ff94ae 55%,#d080d9);
-  transform: rotate(-24deg);
-  opacity: .5;
-  left: 9%;
-  top: 39%;
-  z-index: -1;
-  box-shadow: inset -8px -12px 0 #774bad33;
-}
-.course-space::after {
-  background: linear-gradient(140deg,#b0f8ff,#449aec 60%,#7862d9);
-  left: 83%;
-  top: 69%;
-  width: 47px;
-  height: 47px;
+    radial-gradient(ellipse at 15% 15%, #ffffff45, transparent 46%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 1.3px, transparent 1.6px) 0 0/26px 26px;
 }
 .map-buddy {
   position: absolute;
@@ -338,12 +312,9 @@
   align-items: center;
   min-height: 140px;
   --x: var(--left);
-  --hue: 206;
 }
-.path-step:nth-child(even) { --x: var(--middle); --hue: 263; }
-.path-step:nth-child(4n+3) { --x: var(--right); --hue: 177; }
-.path-step:nth-child(4n) { --hue: 329; }
-.path-list .path-step--review { --hue: 39; }
+.path-step:nth-child(even) { --x: var(--middle); }
+.path-step:nth-child(4n+3) { --x: var(--right); }
 .path-segment {
   position: absolute;
   pointer-events: none;
@@ -360,7 +331,7 @@
   stroke-linecap: round;
 }
 .path-step:is(:nth-child(4n+3),:nth-child(4n)) .path-segment { transform-origin: left; transform: scaleX(-1); }
-.path-segment--done { stroke: var(--primary); stroke-dasharray: none; }
+.path-segment--done { stroke: var(--accent); stroke-dasharray: none; }
 .path-node {
   position: relative;
   margin-left: calc(var(--x) - var(--size)/2);
@@ -385,46 +356,26 @@
   margin-right: calc(100% - var(--x) - var(--size)/2);
 }
 .path-node-circle {
-  --tint: hsl(var(--hue) 78% 72%);
+  --tint: color-mix(in srgb, var(--accent) 50%, #fff);
   position: relative;
   display: grid;
   place-items: center;
   flex: none;
   width: var(--size);
   height: var(--size);
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 30% 16%, #fffa 0 5%, transparent 7%),
-    radial-gradient(ellipse at 72% 76%, #30357b25 0 7%, transparent 8%),
-    radial-gradient(ellipse at 22% 65%, #30357b1a 0 9%, transparent 10%),
-    radial-gradient(circle at 36% 26%, #fff9, transparent 50%),
-    var(--tint);
-  box-shadow: inset 0 4px #ffffff75, inset -6px -10px #44306123, inset -10px -14px 15px #4326741f, 0 7px 9px #4339a523;
+  border-radius: 33%;
+  background: linear-gradient(155deg,#fff4,transparent 60%), var(--tint);
+  box-shadow: inset 0 3px #ffffff7a, inset 0 -5px #19265412, 0 6px color-mix(in srgb, var(--tint) 77%, #172450), 0 10px 13px #21296520;
   color: white;
   transition: transform .28s cubic-bezier(.26,1.7,.56,1);
 }
-.planet-ring { position: absolute; }
-.path-step:nth-child(even) .planet-ring, .path-step--review .planet-ring {
-  position: absolute;
-  width: 145%;
-  height: 47%;
-  border: 5px solid var(--tint);
-  border-bottom-color: #fff9ee;
-  border-radius: 50%;
-  rotate: -24deg;
-  box-shadow: 0 2px 0 #52308a42;
-}
-.path-node-circle svg { position: relative; filter: drop-shadow(0 2px 1px #5037844d); }
-.path-node--locked .path-node-circle svg {
-  color: #444275;
-  background: #fffd;
-  padding: 5px;
-  width: 33px;
-  height: 33px;
-  border-radius: 50%;
-}
+.path-node-circle svg { position: relative; filter: drop-shadow(0 2px 1px #26356739); }
+.path-node--locked .path-node-circle { color: var(--deep); }
+.path-node--locked .path-node-circle svg { width: 43%; height: 43%; filter: none; }
+.path-step--review .path-node-circle { border-radius: 50%; }
+.path-step--review .path-node--locked .path-node-circle { --tint: #ffcc60; color: #785015; }
 .path-node--current .path-node-circle, .path-node--available .path-node-circle {
-  --tint: #7053ff;
+  --tint: var(--accent);
   outline: 4px solid var(--surface);
   outline-offset: 3px;
   transform: scale(1.12);
@@ -432,9 +383,9 @@
 .path-node--current .path-node-circle::before {
   content: '';
   position: absolute;
-  inset: -12px;
+  inset: -15px;
   border-radius: 50%;
-  border: 2px dashed #8f86fb;
+  border: 2px dashed var(--trail);
 }
 .path-node--current svg { width: 36px; height: 36px; }
 .path-node--completed .path-node-circle { --tint: #13b287; }
@@ -454,7 +405,7 @@
 .path-node--locked .lesson-info { background: color-mix(in srgb, var(--surface) 76%,transparent); }
 .path-node--locked[aria-expanded=true] .lesson-info { background: var(--surface); color: var(--primary-text); }
 .path-node-label { font-size: 1.1rem; }
-.path-node-id { color: var(--primary-text); margin-right: 4px; font-size: .93rem; white-space: nowrap; }
+.path-node-id { color: var(--ink); margin-right: 4px; font-size: .93rem; white-space: nowrap; }
 .lesson-meta { display: block; font-size: .84rem; color: var(--text-muted); font-weight: 500; margin-top: 3px; }
 .lesson-meta span::before { content: ' · '; }
 .path-node-status { color: var(--correct); font-size: .82rem; white-space: nowrap; }
@@ -472,12 +423,12 @@
   justify-content: center;
   white-space: nowrap;
   padding: 8px 16px;
-  background: var(--primary);
+  background: var(--accent);
   color: white;
   border-radius: 13px;
   font-weight: 750;
   gap: 4px;
-  box-shadow: 0 4px 0 var(--primary-strong);
+  box-shadow: 0 4px 0 var(--deep);
 }
 .start-lesson svg { width: 19px; height: 19px; transition: transform .2s; }
 .path-node:active .path-node-circle { transform: scale(.92); }
@@ -489,8 +440,12 @@
   .path-node:hover .lesson-info { box-shadow: 0 5px 0 #6656db36; }
 }
 @media (prefers-color-scheme: dark) {
-  .map .station { --sky: #222442; --trail: #7676b3; }
-  .course-space { background-image: radial-gradient(circle, #8d88ef55 1.5px, transparent 2px); background-size: 63px 53px; }
+  .map [data-station] {
+    --sky: color-mix(in srgb,var(--accent) 21%,#191c2f);
+    --ink: color-mix(in srgb,var(--accent) 36%,white);
+    --trail: color-mix(in srgb,var(--accent) 54%,#adb2ce);
+  }
+  .course-space { background-image: radial-gradient(circle, #fff1 1.4px, transparent 1.8px); }
   .path-node .lesson-info { background: #343857; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -532,16 +487,10 @@
   .collectibles button { width: 47px; }
   .map-buddy { top: 226px; right: 3%; }
   .map-buddy .buddy { width: 41px; height: auto; }
-  .course-space::before { display: none; }
-  .course-space::after { width: 28px; height: 28px; left: 7%; top: 74%; }
 }
 @media (max-width: 375px) {
   .path-list { --size: 50px; }
   .map-buddy { display: none; }
   .lesson-info { gap: 5px; }
   .start-lesson svg { display: none; }
-}
-
-@media (max-width: 640px) {
-  .orbit-small { visibility: hidden; }
 }

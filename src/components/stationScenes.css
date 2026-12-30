@@ -1,0 +1,86 @@
+/* 靜態畫面也要看得出牛頓擺的起始位置。 */
+.station-scene .pendulum-a { transform: rotate(37deg); }
+.station-scene .beam-sheen { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .station-scene.in-view .scene-glint { animation: scene-twinkle 1.25s ease-in-out 3; }
+
+  /* 以等速公車為參考，沿鉛直方向拋球。 */
+  .station-scene.in-view .city-strip { animation: city-pass 3s linear; }
+  .station-scene.in-view .road-mark { animation: road-pass 3s linear; }
+  .station-scene.in-view .bus-chassis { animation: suspension .75s ease-in-out 4; }
+  .station-scene.in-view .scene-wheel { animation: scene-spin 3s linear; }
+  .station-scene.in-view .toss-ball { animation: bus-toss 1.5s cubic-bezier(.33,0,.67,.33) 2; }
+
+  .station-scene.in-view .force-arrow,
+  .station-scene.in-view .cart-body { animation: cart-push 1.4s ease-in; }
+  .station-scene.in-view .cart-body .scene-wheel { animation: cart-roll 1.4s ease-in; }
+
+  .station-scene.in-view .pendulum-a { animation: cradle-left 2s ease-in 2; }
+  .station-scene.in-view .pendulum-b { animation: cradle-right 2s ease-out 2; }
+
+  .station-scene.in-view .sound-cone {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: cone-pulse .8s ease-in-out 4;
+  }
+  .station-scene.in-view .wave-front { animation: wave-travel .8s ease-out 4; }
+  .station-scene.in-view .sound-ribbon { animation: ribbon-travel 3.2s linear; }
+  .station-scene.in-view .flux-flow { animation: field-flow 1.8s linear 2; }
+  .station-scene.in-view .iron-clip:first-child { animation: pull-left 1s ease-in; }
+  .station-scene.in-view .iron-clip:last-child { animation: pull-right 1.2s ease-in; }
+
+  .station-scene.in-view .spectrum {
+    transform-origin: 261px 96px;
+    animation: prism-split .85s .35s ease-out backwards;
+  }
+  .station-scene.in-view .beam-sheen { animation: beam-flash 1.2s linear; }
+
+  .station-scene.in-view .quantum-cloud { animation: scene-spin 4s ease-in-out; }
+  @supports (offset-path: path("M0 0H1")) {
+    .station-scene.in-view .electron {
+      transform: none;
+      offset-path: path("M124 0A124 49 0 1 1 -124 0A124 49 0 1 1 124 0");
+      offset-rotate: 0deg;
+      animation: electron-travel 3s ease-in-out;
+    }
+    .station-scene.in-view .electron-1 {
+      offset-path: path("M-124 0A124 49 0 1 1 124 0A124 49 0 1 1 -124 0");
+      animation-duration: 3.8s;
+    }
+    .station-scene.in-view .electron-2 {
+      offset-path: path("M146 0A146 49 0 1 1 -146 0A146 49 0 1 1 146 0");
+      animation-duration: 4.2s;
+    }
+  }
+}
+@keyframes scene-twinkle { 50% { opacity: .26; } }
+@keyframes city-pass { from { transform: translateX(38px); } }
+@keyframes road-pass { to { stroke-dashoffset: 300; } }
+@keyframes suspension { 50% { transform: translateY(-2px); } }
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+@keyframes bus-toss {
+  50% { transform: translateY(30px); animation-timing-function: cubic-bezier(.33,.67,.67,1); }
+}
+@keyframes cart-push { from { translate: -26px; } }
+@keyframes cart-roll { from { transform: rotate(-88deg); } }
+@keyframes cradle-left {
+  25%, 75% { transform: rotate(0deg); animation-timing-function: ease-out; }
+}
+@keyframes cradle-right {
+  25%, 75% { transform: rotate(0deg); }
+  50% { transform: rotate(-37deg); animation-timing-function: ease-in; }
+}
+@keyframes cone-pulse { 25% { transform: scale(1.22); } 55% { transform: scale(.88); } }
+@keyframes wave-travel { 40% { opacity: .35; transform: translateX(10px); } }
+@keyframes ribbon-travel { to { transform: translateX(-204px); } }
+@keyframes field-flow { to { stroke-dashoffset: -66; } }
+@keyframes pull-left { from { translate: -55px 8px; } }
+@keyframes pull-right { from { translate: 48px -37px; } }
+@keyframes prism-split { from { transform: scaleX(0); opacity: .2; } }
+@keyframes beam-flash {
+  0% { opacity: 0; }
+  45% { opacity: .9; }
+  100% { stroke-dashoffset: -573; opacity: 0; }
+}
+@keyframes electron-travel { to { offset-distance: 100%; } }
