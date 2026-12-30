@@ -1517,3 +1517,37 @@ it('拼算式（有標示）看解答：正確算式寫出每一塊的標示，�
   expect(screen.getByText('20（力） 除以 20（質量）')).toHaveClass('lp-sr-only');
   expect(screen.getByText('1 公尺/秒²')).toBeInTheDocument();
 });
+
+it.each([false, true])('拼式第一步遇到未列出的錯法也給提示，有引導時才提示按鈕（%s）', async (guided) => {
+  const user = setupUser();
+  const step: FormulaStep = guided ? { ...formulaStep, guide: [{ kind: 'concept', id: 'help', body: ['先看單位。'] }] } : formulaStep;
+  render(<QuestionCard step={step} onFinish={vi.fn()} onRequestGuide={vi.fn()} />);
+  await build(user, ['10', '÷', '20']);
+  await user.click(button('檢查'));
+  const hint = screen.getByText(/先找出題目要求的量/);
+  expect(hint).toBeVisible();
+  expect(hint.textContent?.includes('一步一步來')).toBe(guided);
+});
+
+it('拼式專屬提示優先，不重複顯示通用提示', async () => {
+  const { user } = renderCard(formulaStep);
+  await build(user, ['20', '×', '20']);
+  await user.click(button('檢查'));
+  expect(screen.getByText('力除以質量，不是乘。')).toBeVisible();
+  expect(screen.queryByText(/先找出題目要求的量/)).toBeNull();
+});
+
+it('錯配提示依文字查找，先按右邊也適用，標記消失後保留至下一次配對', async () => {
+  const user = setupUser();
+  const [avg, accel] = matchStep.pairs;
+  const hint = '你用的是速度變化，想想題目要找哪個量。';
+  const step = { ...matchStep, wrongPairs: [{ left: avg.left, right: accel.right, feedback: hint }] };
+  render(<MatchCard step={step} onFinish={vi.fn()} random={() => 0}/>);
+  await user.click(button(accel.right));
+  await user.click(button(avg.left));
+  act(() => { vi.advanceTimersByTime(800); });
+  expect(screen.getByText(hint)).toBeVisible();
+  await user.click(button(avg.left));
+  await user.click(button(avg.right));
+  expect(screen.queryByText(hint)).toBeNull();
+});

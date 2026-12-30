@@ -1,4 +1,4 @@
-import { JourneyComplete } from './components/JourneyComplete';
+import { hasCompletedJourney, JourneyComplete } from './components/JourneyComplete';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { Footer } from './components/Footer';
@@ -98,6 +98,8 @@ function Notice(props: { kind: 'missing' | 'locked'; message: string; onBack: ()
 export default function App(): React.JSX.Element {
   const [route, navigate] = useHashRoute();
   // 讀不到（無痕模式、被封鎖）或資料壞掉時，loadProgress 會給空進度，網站照常運作，只是不會存檔。
+  // 用完成前後的紀錄判斷首次破關，重玩、換頁和同步既有存檔都不會觸發。
+  const [finaleRoute, setFinaleRoute] = useState<Route>();
   const [progress, setProgress] = useState<Progress>(() => loadProgress(getStorage()));
   const mainRef = useRef<HTMLElement>(null);
   useRouteChangeFocusAndScroll(routeKey(route), mainRef);
@@ -133,6 +135,7 @@ export default function App(): React.JSX.Element {
     const latest = mergeProgress(progress, loadProgress(storage));
     const next = completeLesson(latest, lessonId, result.xp, localDayKey(new Date()), result.perfect);
     saveProgress(storage, next); // 存不進去也沒關係，這次的進度仍然留在畫面上
+    setFinaleRoute(!hasCompletedJourney(latest) && hasCompletedJourney(next) ? route : undefined);
     setProgress(next);
   }
 
@@ -236,7 +239,7 @@ export default function App(): React.JSX.Element {
         onExit={backToMap}
         onShowStationSummary={stationSummaryAfter(lesson.id)}
         isReview={isReview}
-        journey={isReview ? <JourneyComplete progress={progress} /> : undefined}
+        journey={finaleRoute === route ? <JourneyComplete progress={progress} /> : undefined}
         runStorage={getStorage()}
       />
     );

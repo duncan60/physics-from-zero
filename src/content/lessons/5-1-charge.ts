@@ -10,9 +10,9 @@ const lesson: Lesson = {
       id: 'balloon',
       prompt: '把氣球在毛衣上摩擦，氣球得到一些電子。原本中性的氣球現在帶什麼電？',
       options: [
-        { id: 'positive', label: '正電，因為多了粒子', feedback: '粒子數增加了。再想想，每顆電子帶的是哪一種電？' },
+        { id: 'positive', label: '正電，因為多了粒子', feedback: '多了粒子，電量確實會改變。要決定正負號，先看看多出來的電子帶哪一種電？' },
         { id: 'negative', label: '負電' },
-        { id: 'zero', label: '仍然完全不帶電', feedback: '原本正負恰好抵消，現在多了一種電荷，還能抵消嗎？' },
+        { id: 'zero', label: '仍然完全不帶電', feedback: '氣球原本正負電量相等。添了電子，哪一種電荷會多出來？' },
       ],
       answer: 'negative',
       explanation: '電子帶負電。多出電子，負電荷就比正電荷多。',
@@ -38,7 +38,7 @@ const lesson: Lesson = {
       answer: 6,
       unit: '單位',
       wrongAnswers: [
-        { value: -6, feedback: '這是轉走的電子所帶的電量。留下來的是哪種電荷比較多？' },
+        { value: -6, feedback: '你算到移走的電子所帶的電量了。物體原本中性，移走這些負電後，留在物體上的哪種電荷較多？' },
       ],
       explanation: '每失去一顆電子，淨電量增加一單位。毛衣和氣球合計仍為零。',
       guide: [
@@ -48,8 +48,9 @@ const lesson: Lesson = {
           prompt: '先看 6 份正電和 6 份負電，互相抵消後淨電量是多少？',
           answer: 0,
           unit: '單位',
-          explanation: '這是摩擦前的情形。接著移走負電。',
+          explanation: '這是摩擦前的情形。接著只移走電子，正電的數量保持不變。',
         },
+        { kind: 'concept', id: 'loss-idea', title: '移走的是哪個符號？', body: ['畫幾對正負號，先劃掉一個負號。還沒配對的符號是哪一種？回到毛衣的例子，再把移走的電子數算進去。'] },
       ],
     },
     {
@@ -58,8 +59,8 @@ const lesson: Lesson = {
       prompt: '兩個原本中性的氣球都從毛衣得到電子。把它們靠近，主要的靜電作用如何？',
       options: [
         { id: 'apart', label: '互相排斥' },
-        { id: 'near', label: '互相吸引，因為都帶電', feedback: '先比較兩個氣球的電性。帶電的物體也可能互斥。' },
-        { id: 'none', label: '電量相同就沒有作用力', feedback: '兩邊受力大小相同，但力作用在不同氣球上。' },
+        { id: 'near', label: '互相吸引，因為都帶電', feedback: '帶電物體確實能互相吸引，也能互斥。這兩顆氣球的電荷是同號還是異號？' },
+        { id: 'none', label: '電量相同就沒有作用力', feedback: '兩顆氣球的電量大小確實相同，但仍會彼此施力。它們的電荷同號還是異號？這會讓氣球靠近還是分開？' },
       ],
       answer: 'apart',
       explanation: '兩個氣球都帶負電，同號互斥。',
@@ -75,8 +76,8 @@ const lesson: Lesson = {
       id: 'paper',
       prompt: '一小片紙被帶負電的氣球吸引。只看這個現象，能確定紙片帶正電嗎？',
       options: [
-        { id: 'yes', label: '能，只有正電才會被吸引', feedback: '紙片若總電量為零，內部的電荷分布能不能改變？' },
-        { id: 'no', label: '能確定紙片完全不帶電', feedback: '異號電荷之間也會相吸。' },
+        { id: 'yes', label: '能，只有正電才會被吸引', feedback: '正電確實會受負電吸引。如果中性紙片裡的正電稍微靠近氣球，兩側受力還會一樣大嗎？' },
+        { id: 'no', label: '能確定紙片完全不帶電', feedback: '中性紙片的確可能被吸引。若紙片帶正電，靠近帶負電的氣球時又會怎麼動？' },
         { id: 'unknown', label: '不能，紙片也可能中性' },
       ],
       answer: 'unknown',

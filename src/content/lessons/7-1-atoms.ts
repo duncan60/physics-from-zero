@@ -10,9 +10,9 @@ const lesson: Lesson = {
       id: 'neutral',
       prompt: '一顆中性的鈉原子有 11 個質子、12 個中子。它的核外有幾個電子？',
       options: [
-        { id: 'twelve', label: '12 個，跟中子一樣多', feedback: '中子本身不帶電，需要電子來抵消嗎？' },
+        { id: 'twelve', label: '12 個，跟中子一樣多', feedback: '12 是中子的個數。中子不帶電，要使原子保持中性，電子得抵消哪一種粒子的電荷？' },
         { id: 'eleven', label: '11 個' },
-        { id: 'all', label: '23 個，等於核內粒子總數', feedback: '只有質子在原子核內帶正電。' },
+        { id: 'all', label: '23 個，等於核內粒子總數', feedback: '你把核內粒子全部加起來了。要算電量，質子和中子當中哪一種帶正電？' },
       ],
       answer: 'eleven',
       explanation: '質子和電子的電荷量大小相等、正負相反。11 個電子剛好抵消 11 個質子的正電。',
@@ -38,7 +38,7 @@ const lesson: Lesson = {
       answer: 8,
       unit: '個',
       wrongAnswers: [
-        { value: 14, feedback: '質量數把兩種核內粒子都算進去了。' },
+        { value: 14, feedback: '14 是質量數，已經包含質子和中子。想只留下中子，該先扣掉哪一部分？' },
       ],
       explanation: '質量數包含質子和中子，所以中子數是 14 − 6 = 8。',
       guide: [
@@ -49,6 +49,7 @@ const lesson: Lesson = {
           answer: 12,
           explanation: '從總數反推中子數，就要扣掉質子數。',
         },
+        { kind: 'concept', id: 'neutrons-idea', title: '把核子分成兩堆', body: ['畫一個框代表原子核，把質子先放進去。框裡要有質量數那麼多顆粒子，剩下的空位由誰補滿？'] },
       ],
     },
     {
@@ -57,8 +58,8 @@ const lesson: Lesson = {
       prompt: '某原子有 6 個質子、7 個中子。和碳 14 相比，它是什麼？',
       options: [
         { id: 'same', label: '碳的另一種同位素' },
-        { id: 'different', label: '不同的元素，因為質量數變了', feedback: '元素的身分由哪種粒子的數目決定？' },
-        { id: 'ion', label: '一定帶有一單位的負電荷', feedback: '題目給了中子數，有給核外電子數嗎？' },
+        { id: 'different', label: '不同的元素，因為質量數變了', feedback: '質量數確實改變了。再比較兩顆原子核的質子數，決定元素身分的那個數也改變了嗎？' },
+        { id: 'ion', label: '一定帶有一單位的負電荷', feedback: '你注意到兩個原子相差一個中子。中子不帶電，要算淨電量，還缺哪種帶電粒子的數量？' },
       ],
       answer: 'same',
       explanation: '質子數同為 6，都是碳。這顆原子的質量數是 13，所以是碳 13。',
@@ -76,8 +77,8 @@ const lesson: Lesson = {
       answer: -2,
       unit: '單位',
       wrongAnswers: [
-        { value: 2, feedback: '多出來的是電子。用正負號表示它的電性。' },
-        { value: 0, feedback: '比較帶電的兩種粒子，中子不用算。' },
+        { value: 2, feedback: '你算對了相差的粒子數。多出來的是電子，淨電量該帶什麼符號？' },
+        { value: 0, feedback: '質子和中子的數目一樣，但中子不帶電。把每個質子配一個電子，還剩下什麼？' },
       ],
       explanation: '8 份正電加 10 份負電，合計 −2。中子不影響電量。',
     },

@@ -31,7 +31,7 @@ const review: StationReview = {
       answer: 3000,
       unit: '公里',
       wrongAnswers: [
-        { value: 6000, feedback: '這是光走過的全程，包含折返。' },
+        { value: 6000, feedback: '你算出了來回的總路程。和回聲測距一樣，光走了幾段相同的距離？' },
       ],
       explanation: '就像聲音傳到牆面再返回，光也走了兩趟。單程時間 0.01 秒，乘上每秒 30 萬公里 得 3000 公里。',
       guide: [
@@ -52,7 +52,7 @@ const review: StationReview = {
       answer: 55,
       unit: '度',
       wrongAnswers: [
-        { value: 35, feedback: '先找出垂直鏡面的線。' },
+        { value: 35, feedback: '35 度是入射光和鏡面的夾角。先畫出垂直鏡面的法線，入射光和法線之間還有幾度？' },
       ],
       explanation: '入射角為 90 − 35 = 55 度。反射角與它相等。',
     },
@@ -61,9 +61,9 @@ const review: StationReview = {
       id: 'fiber',
       prompt: '哪一個情況可以發生全反射？水到空氣的臨界角約為 48.8 度。',
       options: [
-        { id: 'low', label: '水射向空氣，入射角 25 度', feedback: '方向符合，角度超過臨界角了嗎？' },
+        { id: 'low', label: '水射向空氣，入射角 25 度', feedback: '光從水射向空氣，方向符合條件。再比較 25 度和臨界角，入射角夠大嗎？' },
         { id: 'high', label: '水射向空氣，入射角 60 度' },
-        { id: 'air', label: '空氣射向水，入射角達到 80 度', feedback: '先比較兩種介質的折射率，哪一邊比較大？' },
+        { id: 'air', label: '空氣射向水，入射角達到 80 度', feedback: '入射角確實很大。要發生全反射，光得從折射率較大的一側出發，空氣和水哪邊較大？' },
       ],
       answer: 'high',
       explanation: '從折射率較大的水射向空氣，而且入射角大於臨界角，才會全反射。',
@@ -74,7 +74,7 @@ const review: StationReview = {
       prompt: '某透明介質中的光速為每秒 24 萬公里。真空光速取每秒 30 萬公里。這種介質的折射率是多少？',
       answer: 1.25,
       wrongAnswers: [
-        { value: 0.8, feedback: '這是介質光速占真空光速的比例，折射率的分子是哪一個？' },
+        { value: 0.8, feedback: '這是介質光速占真空光速的比例。折射率要比較真空光速是介質光速的幾倍，分子是哪一個？' },
       ],
       explanation: '用相同單位相除，30 ÷ 24 = 1.25。',
     },
@@ -84,8 +84,8 @@ const review: StationReview = {
       prompt: '自製投影機用焦距 8 公分的凸透鏡，想在牆上得到放大的清晰實像。物體應放在哪裡？',
       options: [
         { id: 'middle', label: '離透鏡 12 公分' },
-        { id: 'near', label: '離透鏡只有 4 公分', feedback: '小於焦距時，看得到放大的虛像，但能投影嗎？' },
-        { id: 'far', label: '離透鏡 24 公分遠', feedback: '超過兩倍焦距時，實像的大小如何？' },
+        { id: 'near', label: '離透鏡只有 4 公分', feedback: '小於焦距時確實能看到放大的虛像。要在牆面上投影，光線需要實際相交嗎？' },
+        { id: 'far', label: '離透鏡 24 公分遠', feedback: '這個距離能形成實像。但物體離透鏡超過兩倍焦距時，像比物體大還是小？' },
       ],
       answer: 'middle',
       explanation: '物距要大於一倍焦距又小於兩倍焦距。12 公分在 8 和 16 公分之間。',
@@ -116,8 +116,8 @@ const review: StationReview = {
       id: 'blue',
       prompt: '一個理想濾片只通過藍光。用白光照射，從另一側透過濾片看光源，會看到什麼顏色？',
       options: [
-        { id: 'red', label: '紅色，因為波長較長', feedback: '濾片能不能讓紅光通過？' },
-        { id: 'white', label: '仍是完整的白光', feedback: '入射光雖然有很多種顏色，濾片只讓一種通過。' },
+        { id: 'red', label: '紅色，因為波長較長', feedback: '紅光的波長確實較長。這片濾片只讓特定顏色通過，紅光能到達另一側嗎？' },
+        { id: 'white', label: '仍是完整的白光', feedback: '入射的確實是白光。經過濾片後，原本組成白光的各種顏色都還在嗎？' },
         { id: 'blue', label: '藍色' },
       ],
       answer: 'blue',

@@ -1820,3 +1820,59 @@ it.each([
 ] as const)('%s 的 %s 符合題意和單位換算', (lesson, id, answer, unit) => {
   expect(findStep(lesson, id)).toMatchObject({ answer, unit });
 });
+
+it.each([
+  ['1-3', 'scooter-6-to-18', ['18', '÷', '4']],
+  ['2-1', 'full-cart-accel', ['10|空車質量', '÷', '20|力']],
+  ['2-1', 'full-cart-accel', ['10|空車質量', '÷', '20|滿車質量']],
+  ['4-4', 'cliff', ['340', '÷', '4']],
+  ['5-3', 'current', ['6', '÷', '12']],
+] as [string, string, string[]][])('%s 的 %s 有針對錯誤算式的回饋', (lesson, id, wrong) => {
+  const step = findStep(lesson, id);
+  if (step?.kind !== 'formula') throw new Error(id);
+  expect(checkFormula(step, wrong)).toMatchObject({ correct: false, feedback: expect.stringMatching(/\S/) });
+});
+
+it('錯配提示都能用實際選項觸發，不覆蓋正解或重複設定', () => {
+  const covered = new Set<string>();
+  for (const lesson of [...lessons, ...reviews.map(reviewAsLesson)]) {
+    for (const step of lesson.steps) {
+      if (step.kind !== 'match' || !step.wrongPairs) continue;
+      covered.add(lesson.id);
+      const keys = new Set<string>();
+      for (const { left, right, feedback } of step.wrongPairs) {
+        expect(step.pairs.map(p => p.left)).toContain(left);
+        expect(step.pairs.map(p => p.right)).toContain(right);
+        expect(step.pairs.some(p => p.left === left && p.right === right)).toBe(false);
+        expect(feedback.trim()).not.toBe('');
+        keys.add(JSON.stringify([left, right]));
+      }
+      expect(keys.size).toBe(step.wrongPairs.length);
+    }
+  }
+  expect([...covered]).toEqual(expect.arrayContaining(['1-5', '2-4', '2-7', '4-8', '6-5']));
+});
+
+it('1-3 煞車引導用總變化起步，驗算 4 留在專屬回饋', () => {
+  const step = findStep('1-3', 'other-bus');
+  if (step?.kind !== 'number') throw new Error('other-bus');
+  expect(step.guide?.[0]).toMatchObject({ kind: 'number', answer: 10 });
+  expect(JSON.stringify(step.guide)).not.toMatch(/驗算|減掉 2|減 4|÷ 5 = 2/);
+  expect(step.wrongAnswers?.find(w => w.value === 4)?.feedback).toContain('每秒減 4');
+});
+
+it.each([
+  ['review-5', 'parallel', 1, '12 Ω'],
+  ['review-5', 'wire', 160, '相乘'],
+  ['review-7', 'oxygen', 8, '質子'],
+] as const)('%s 的 %s 識別常見錯答 %i', (lesson, id, value, keyword) => {
+  const step = findStep(lesson, id);
+  if (step?.kind !== 'number') throw new Error(id);
+  expect(step.wrongAnswers?.find(w => w.value === value)?.feedback).toContain(keyword);
+});
+
+it('第 5 至 7 站各課都有分步引導', () => {
+  for (const lesson of lessons.filter(l => /^[567]-/.test(l.id))) {
+    expect(lesson.steps.some(s => 'guide' in s && (s.guide?.length ?? 0) >= 2), lesson.id).toBe(true);
+  }
+});

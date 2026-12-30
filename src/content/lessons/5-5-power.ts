@@ -18,12 +18,12 @@ const lesson: Lesson = {
       tiles: ['5', '2', '÷', '12', '×'],
       accepted: [['12', '×', '2']],
       wrongForms: [
-        { tokens: ['12', '÷', '2'], feedback: '電壓是每庫侖轉換的能量，電流是每秒通過的庫侖數。怎麼用它們算出每秒轉換的能量？' },
+        { tokens: ['12', '÷', '2'], feedback: '電壓是每庫侖的能量，電流是每秒通過的電荷量。每秒有 2 份能量，該用乘法還是除法？' },
       ],
       answer: 24,
       unit: 'W',
       wrongAnswers: [
-        { value: 120, feedback: '這是五秒的總能量，功率只看每秒。' },
+        { value: 120, feedback: '120 J 是風扇運轉 5 秒消耗的總能量。要知道每秒轉換幾焦耳，還要怎麼分？' },
       ],
       explanation: '每庫侖提供 12 J，每秒有 2 C 通過，所以每秒轉換 24 J。',
       guide: [
@@ -44,7 +44,7 @@ const lesson: Lesson = {
       answer: 120,
       unit: 'J',
       wrongAnswers: [
-        { value: 24, feedback: '這是一秒的能量，總共運轉幾秒？' },
+        { value: 24, feedback: '24 J 是風扇每秒消耗的能量。運轉時間有幾秒，就要累計幾份？' },
       ],
       explanation: '能量 = 功率 × 時間，所以是 24 × 5 = 120 J。',
     },
@@ -61,7 +61,7 @@ const lesson: Lesson = {
       answer: 3,
       unit: '度',
       wrongAnswers: [
-        { value: 3000, feedback: '這個數的單位是瓦小時，要換成千瓦小時。' },
+        { value: 3000, feedback: '你算出的 3000 是瓦小時。一度電等於一千瓦小時，這裡有幾個 1000 瓦小時？' },
       ],
       explanation: '500 W 是 0.5 kW，乘 6 小時就是 3 度電。',
       guide: [
@@ -82,12 +82,13 @@ const lesson: Lesson = {
       answer: 48,
       unit: '元',
       wrongAnswers: [
-        { value: 12, feedback: '這是三天用掉的度數。每度要付多少元？' },
-        { value: 16, feedback: '這是一天的電費。這台電暖器用了幾天？' },
+        { value: 12, feedback: '三天的用電量算對了。電表記的是度數，帳單要收的是元，每一度的單價是多少？' },
+        { value: 16, feedback: '16 元是一天的電費。每天使用時間相同，三天要合計幾筆這樣的費用？' },
       ],
       explanation: '800 W = 0.8 kW。三天用掉 0.8 × 5 × 3 = 12 度，電費是 12 × 4 = 48 元。',
       guide: [
-        { kind: 'number', id: 'daily-kwh', prompt: '電暖器的功率為 0.8 kW。開 5 小時會用掉幾度電？', answer: 4, unit: '度', explanation: '一天用 0.8 × 5 = 4 度。接著算三天的度數，再乘每度的單價。' },
+        { kind: 'number', id: 'daily-kwh', prompt: '電暖器的功率為 0.8 kW。開 5 小時會用掉幾度電？', answer: 4, unit: '度', explanation: '這是一天的用電量，先把它記下來。' },
+        { kind: 'number', id: 'three-days', prompt: '每天用 4 度電，三天一共用幾度？', answer: 12, unit: '度', explanation: '電表顯示的是度數。回到原題，把總度數乘上每度電的單價。' },
       ],
     },
   ],

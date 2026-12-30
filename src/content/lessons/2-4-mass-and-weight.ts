@@ -231,6 +231,9 @@ const massAndWeight: Lesson = {
       kind: 'match',
       id: 'unit-match',
       prompt: '這一課的三個量：先點一個名稱，再點它的單位，配成一對。',
+      wrongPairs: [
+        { left: '質量', right: 'N（牛頓）', feedback: '牛頓用來量力。把同一個物體帶到月球，重量會變，質量不變。天平標示的單位是什麼？' },
+      ],
       pairs: [
         { left: '質量', right: '公斤' },
         { left: '重量', right: 'N（牛頓）' },

@@ -29,9 +29,9 @@ const review: StationReview = {
       id: 'rod',
       prompt: '塑膠棒和布原本都呈電中性，互相摩擦後塑膠棒帶負電。若只有電子在棒和布之間轉移，布有什麼變化？',
       options: [
-        { id: 'gain', label: '也得到電子，帶負電', feedback: '棒上多出來的電子從哪裡來？' },
+        { id: 'gain', label: '也得到電子，帶負電', feedback: '塑膠棒確實得到了電子。只有棒和布互相交換電荷，棒上多出來的電子從哪裡來？' },
         { id: 'loss', label: '失去電子，帶正電' },
-        { id: 'neutral', label: '一樣中性，電荷由摩擦產生', feedback: '把布和棒當作一個系統，總電量要守恆。' },
+        { id: 'neutral', label: '一樣中性，電荷由摩擦產生', feedback: '棒和布起初都中性。兩者的總電荷要守恆，棒多了負電，布上的淨電量能保持原樣嗎？' },
       ],
       answer: 'loss',
       explanation: '棒多出的電子來自布，布失去負電荷後帶正電。',
@@ -43,7 +43,8 @@ const review: StationReview = {
       answer: 2.5,
       unit: 'A',
       wrongAnswers: [
-        { value: 0.4, feedback: '秒除以庫侖算出的是每庫侖用時。' },
+        { value: 160, feedback: '你把電荷量和時間相乘了。要把通過的電荷平均分給每一秒，該用什麼運算？' },
+        { value: 0.4, feedback: '你把時間除以電荷量，算出每庫侖需要幾秒。電流要看每秒通過幾庫侖，哪個數應放在分子？' },
       ],
       explanation: '每秒平均通過 20 ÷ 8 = 2.5 C。',
     },
@@ -54,7 +55,7 @@ const review: StationReview = {
       tiles: ['3', '9', '÷', '15', '×', '−', '+'],
       accepted: [['9', '×', '3', '−', '15']],
       wrongForms: [
-        { tokens: ['9', '×', '3'], feedback: '算出的是輸入功率。每秒有多少能量已經用來提升重物？' },
+        { tokens: ['9', '×', '3'], feedback: '你算出了電源提供的功率。每秒有一部分能量用來提升重物，還剩多少能量能變成熱？' },
       ],
       answer: 12,
       unit: 'W',
@@ -67,7 +68,8 @@ const review: StationReview = {
       answer: 3,
       unit: 'A',
       wrongAnswers: [
-        { value: 2, feedback: '這只是較小電阻那一路的電流。' },
+        { value: 1, feedback: '這是 12 Ω 那一路的電流。另一條支路也接在 12 V 上，還會流過多少電流？' },
+        { value: 2, feedback: '這是 6 Ω 那一路的電流。另一條支路也接通了，電源還要供應多少電流？' },
       ],
       explanation: '兩路分別通過 12 ÷ 12 = 1 A 和 12 ÷ 6 = 2 A，總共 3 A。',
       guide: [
@@ -88,7 +90,7 @@ const review: StationReview = {
       answer: 3,
       unit: '度',
       wrongAnswers: [
-        { value: 180, feedback: '千瓦要配小時，分鐘還要換算。' },
+        { value: 180, feedback: '每天使用的分鐘數和天數都用上了。功率的單位是千瓦，計算度數時 15 分鐘等於幾小時？' },
       ],
       explanation: '每天用 0.25 小時，共 2.5 小時。1.2 × 2.5 = 3 度。',
       guide: [
@@ -107,8 +109,8 @@ const review: StationReview = {
       prompt: '閉合線圈連著電流計。哪個操作能讓指針在操作期間偏轉？',
       options: [
         { id: 'move', label: '把磁鐵沿軸向抽出' },
-        { id: 'strong', label: '較強的磁鐵已固定，指針穩定後繼續保持不動', feedback: '磁場強度高，但穿過線圈的磁場還在變嗎？' },
-        { id: 'together', label: '磁鐵與線圈相對固定，一起在無其他磁場處平移', feedback: '相對位置和方向都沒變，磁通量有改變嗎？' },
+        { id: 'strong', label: '較強的磁鐵已固定，指針穩定後繼續保持不動', feedback: '磁鐵越強，穿過線圈的磁場確實可能越強。固定後，穿過線圈的磁通量還在變嗎？' },
+        { id: 'together', label: '磁鐵與線圈相對固定，一起在無其他磁場處平移', feedback: '磁鐵和線圈都移動了。兩者的相對位置和方向始終不變，穿過線圈的磁通量有改變嗎？' },
       ],
       answer: 'move',
       explanation: '抽出磁鐵使穿過線圈的磁通量改變，閉合回路中有感應電流。',

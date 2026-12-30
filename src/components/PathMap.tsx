@@ -1,4 +1,4 @@
-import { JourneyComplete } from './JourneyComplete';
+import { hasCompletedJourney, JourneyComplete } from './JourneyComplete';
 import { useId, useRef, useState, useEffect, useMemo } from 'react';
 import type { MouseEvent } from 'react';
 import { orderedLessonIds, reviewLessonId, reviewOf, reviewStationOf, stations } from '../content/stations';
@@ -419,7 +419,12 @@ export function PathMap({ progress, onOpen }: MapProps): React.JSX.Element {
         </div>
       </nav>
       <div className="stations">
-        <JourneyComplete progress={progress} />
+        {hasCompletedJourney(progress) && (
+          <details className="extension journey-replay">
+            <summary>★ 查看全破關紀念</summary>
+            <JourneyComplete progress={progress} />
+          </details>
+        )}
         {sections}
       </div>
     </div>

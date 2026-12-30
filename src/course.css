@@ -84,3 +84,6 @@
   .journey-medal { animation: medal-rise .65s cubic-bezier(.2, 1.55, .5, 1) both; }
   @keyframes medal-rise { from { opacity: 0; transform: rotate(-20deg) scale(.5); } }
 }
+.lp-complete .extension { text-align: left; }
+.journey-replay { margin-top: 0; }
+.journey-replay .journey { margin: 0 8px 14px; }

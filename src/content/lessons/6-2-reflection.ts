@@ -24,7 +24,7 @@ const lesson: Lesson = {
       answer: 65,
       unit: '度',
       wrongAnswers: [
-        { value: 25, feedback: '這是光線和鏡面的角度。反射角從哪一條線開始量？' },
+        { value: 25, feedback: '這是光線與鏡面的夾角。法線垂直鏡面，從法線量起，還差幾度才湊滿直角？' },
       ],
       explanation: '法線和鏡面垂直，入射角是 90 − 25 = 65 度，反射角也是 65 度。',
       guide: [
@@ -36,6 +36,7 @@ const lesson: Lesson = {
           unit: '度',
           explanation: '光線把這個直角分成兩部分。',
         },
+        { kind: 'concept', id: 'surface-idea', title: '從哪條線量？', body: ['畫一條光線把直角分成兩個角，標上已知的那個角。另一個角才是從法線量的角度，反射時哪個角保持一樣大？'] },
       ],
     },
     {
@@ -43,9 +44,9 @@ const lesson: Lesson = {
       id: 'paper',
       prompt: '白紙表面有很多微小的凹凸。不同位置反射的光往不同方向走，為什麼？',
       options: [
-        { id: 'broken', label: '粗糙表面不遵守反射定律', feedback: '放大看其中一小塊近乎平坦的表面，反射角仍等於入射角。' },
+        { id: 'broken', label: '粗糙表面不遵守反射定律', feedback: '反射光確實分散了。把紙面放大，每一小塊都有自己的法線，這些法線都朝同一方向嗎？' },
         { id: 'local', label: '各處法線方向不同' },
-        { id: 'light', label: '紙張吸光後會向四周自行發光', feedback: '關掉唯一的燈之後，普通白紙還會亮嗎？' },
+        { id: 'light', label: '紙張吸光後會向四周自行發光', feedback: '紙張確實會吸收一部分光。關掉唯一的燈，普通白紙還會繼續照亮周圍嗎？' },
       ],
       answer: 'local',
       explanation: '各小面仍遵守反射定律，但各處法線不同，合起來形成漫反射。',
@@ -63,7 +64,7 @@ const lesson: Lesson = {
       answer: 4,
       unit: '公尺',
       wrongAnswers: [
-        { value: 2, feedback: '這是小明和鏡面之間的距離。鏡後還有一段。' },
+        { value: 2, feedback: '你量到小明和鏡面之間的距離了。從鏡面到鏡後的像，還要加上多長的一段？' },
       ],
       explanation: '小明離鏡面 2 公尺，像在鏡後 2 公尺，合計 4 公尺。',
       guide: [

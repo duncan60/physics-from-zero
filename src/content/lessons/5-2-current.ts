@@ -11,8 +11,8 @@ const lesson: Lesson = {
       prompt: '手電筒裝了新電池，但開關斷開，燈泡完好。穩定後，燈泡裡的電流如何？',
       options: [
         { id: 'none', label: '沒有電流' },
-        { id: 'half', label: '電流從一端流進就停在燈泡', feedback: '如果電荷一直進、沒有出去，燈泡裡的電荷會怎麼變？' },
-        { id: 'full', label: '有電池就一定有電流', feedback: '用手指沿著導線走，能從電池一端回到另一端嗎？' },
+        { id: 'half', label: '電流從一端流進就停在燈泡', feedback: '你有注意到電荷流進燈泡。若只進不出，燈泡裡的電荷會一直累積，還能保持穩定嗎？' },
+        { id: 'full', label: '有電池就一定有電流', feedback: '電池能提供電壓。沿導線繞一圈，遇上斷開的開關，電荷還有完整的路能走嗎？' },
       ],
       answer: 'none',
       explanation: '開關斷開讓回路中斷，無法維持電流。',
@@ -38,8 +38,8 @@ const lesson: Lesson = {
       answer: 4,
       unit: 'A',
       wrongAnswers: [
-        { value: 36, feedback: '要找每秒的份量，該分成幾份？' },
-        { value: 12, feedback: '這是三秒合計的電荷量。' },
+        { value: 36, feedback: '電荷量和時間都用到了。12 C 分布在 3 秒裡，平均每秒通過的量會比總量多還是少？' },
+        { value: 12, feedback: '12 C 是整段時間的總量。要知道每秒的份量，該把它平均分成幾份？' },
       ],
       explanation: '12 C 平均分到 3 秒，每秒通過 4 C。',
       guide: [
@@ -51,6 +51,7 @@ const lesson: Lesson = {
           unit: 'C',
           explanation: '用總電荷量除以秒數，再套用到原題。',
         },
+        { kind: 'concept', id: 'rate-idea', title: '用單位檢查', body: ['電流的單位安培表示每秒通過幾庫侖。把原題的數字換回去，讓庫侖在分子、秒在分母。'] },
       ],
     },
     {
@@ -58,9 +59,9 @@ const lesson: Lesson = {
       id: 'direction',
       prompt: '電池外的金屬導線中，電子整體向左漂移。約定的電流方向呢？',
       options: [
-        { id: 'left', label: '跟著電子向左走', feedback: '電子的電性和約定用的正電荷相反。' },
+        { id: 'left', label: '跟著電子向左走', feedback: '電子確實往左移。電流方向是用正電荷的移動方向來約定的，電子帶的電和它同號嗎？' },
         { id: 'right', label: '向右' },
-        { id: 'zero', label: '正負電荷會抵消，沒有電流', feedback: '導線整體中性時，電子仍可以定向移動。' },
+        { id: 'zero', label: '正負電荷會抵消，沒有電流', feedback: '導線整體可以維持電中性。想像在導線上畫一道線，仍有電子朝同一方向通過這道線嗎？' },
       ],
       answer: 'right',
       explanation: '負電荷向左移動，等效的正電荷移動方向向右。',
@@ -78,8 +79,8 @@ const lesson: Lesson = {
       answer: 10,
       unit: 'C',
       wrongAnswers: [
-        { value: 2, feedback: '這是一秒的份量。題目要累計幾秒？' },
-        { value: 0, feedback: '發光時電能改變形式，電荷仍會離開燈泡。' },
+        { value: 2, feedback: '2 C 是每一秒的份量。電流穩定，進出一樣多，出口要累計幾個這樣的份量？' },
+        { value: 0, feedback: '燈泡發光時，電能轉成光和熱。若電荷只進不出，燈泡還能維持穩定嗎？' },
       ],
       explanation: '出口每秒也有 2 C 通過，五秒共 2 × 5 = 10 C。',
     },
