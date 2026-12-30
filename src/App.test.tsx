@@ -92,6 +92,19 @@ it('地圖顯示七站課程，新學員只有第一課可以上', () => {
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(7);
 });
 
+it('七站依課程顯示對應的插圖，裝飾不干擾讀屏或共用錯誤的漸層', () => {
+  const { container } = render(<App />);
+  const subjects = ['toss-ball', 'cart-body', 'pendulum-a', 'sound-cone', 'flux-flow', 'spectrum', 'electron'];
+  expect(stations).toHaveLength(subjects.length);
+  for (const station of stations) {
+    const scene = container.querySelector(`#station-${station.id} .station-scene`);
+    expect(scene).toHaveAttribute('aria-hidden', 'true');
+    expect(scene?.querySelector(`.${subjects[station.id - 1]}`)).toBeInTheDocument();
+  }
+  const ids = Array.from(container.querySelectorAll('.station-scene defs [id]'), el => el.id);
+  expect(new Set(ids).size).toBe(ids.length);
+});
+
 it('網址是不存在的課程，顯示「找不到這一課」和「回到地圖」', async () => {
   window.location.hash = '#/lesson/9-9';
   const user = userEvent.setup();
@@ -533,7 +546,7 @@ it('整站上完：從地圖打開本站重點 → 總結頁；「開始複習�
   expect(reviewLink(1)).toBeInTheDocument();
 });
 
-it('按鎖住的星球可查看解鎖條件，保留地圖與進度', async () => {
+it('按鎖住的關卡可查看解鎖條件，保留地圖與進度', async () => {
   const user = userEvent.setup();
   render(<App />);
   const next = within(lessonItem('速度與位置')).getByRole('button');
