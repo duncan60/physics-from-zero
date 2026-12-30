@@ -18,7 +18,7 @@ const lesson: Lesson = {
       answer: 4,
       unit: 'eV',
       wrongAnswers: [
-        { value: 1, feedback: '頻率提高時，每個光子會帶更多還是更少能量？' },
+        { value: 1, feedback: '你已經用上兩倍這個比例。頻率提高時，單顆光子的能量應該跟著增加，還是減少？' },
       ],
       explanation: '每個光子的能量跟頻率成正比，所以是 2 × 2 = 4 eV。',
     },
@@ -39,9 +39,9 @@ const lesson: Lesson = {
       id: 'bright',
       prompt: '某金屬逸出功為 3 eV。單光子照射下，每顆光子只有 2 eV。頻率不變，光子數增加十倍，會怎樣？',
       options: [
-        { id: 'more', label: '逸出電子增加十倍', feedback: '先檢查單顆光子付得起逸出功嗎？' },
+        { id: 'more', label: '逸出電子增加十倍', feedback: '光子數確實增加了。先看其中一顆，它的能量達到讓電子離開金屬的門檻了嗎？' },
         { id: 'none', label: '仍沒有電子逸出' },
-        { id: 'fast', label: '每顆電子都能得到 20 eV', feedback: '這個模型裡，一個電子一次吸收幾顆光子？' },
+        { id: 'fast', label: '每顆電子都能得到 20 eV', feedback: '十顆光子的總能量確實是 20 eV。在這裡的單光子模型中，一個電子一次吸收幾顆光子？' },
       ],
       answer: 'none',
       explanation: '每顆光子仍只有 2 eV，未達門檻。增加光子數只增加未達門檻的光子。',
@@ -61,12 +61,12 @@ const lesson: Lesson = {
       tiles: ['3', '÷', '5', '+', '−'],
       accepted: [['5', '−', '3']],
       wrongForms: [
-        { tokens: ['5', '+', '3'], feedback: '逸出功是離開表面的能量成本。它會增加電子的動能嗎？' },
+        { tokens: ['5', '+', '3'], feedback: '兩個數值都找到了。逸出功是電子離開表面要耗用的能量，會讓剩下的動能增加還是減少？' },
       ],
       answer: 2,
       unit: 'eV',
       wrongAnswers: [
-        { value: 5, feedback: '先扣掉電子離開金屬所需的能量。' },
+        { value: 5, feedback: '這是入射光子的全部能量。電子離開金屬要花掉一部分，還能把全部都當成動能嗎？' },
       ],
       explanation: '5 eV 中至少要用 3 eV 離開表面，最多剩下 2 eV 動能。',
       guide: [
@@ -78,6 +78,7 @@ const lesson: Lesson = {
           unit: 'eV',
           explanation: '這部分不能再算成電子的動能。',
         },
+        { kind: 'concept', id: 'kinetic-idea', title: '能量用在哪裡？', body: ['畫一條長度代表光子能量的橫條，先塗掉離開金屬必須用掉的部分。沒有其他能量損失時，剩下的長度代表什麼？'] },
       ],
     },
   ],

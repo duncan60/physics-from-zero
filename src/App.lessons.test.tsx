@@ -9,7 +9,7 @@ import { formulaTiles } from './lib/formula';
 import { emptyStats, lessonXp, recordQuestion } from './lib/game';
 import { PERFECT_BONUS_XP, STORAGE_KEY, XP_PER_FIRST_TRY, XP_PER_LESSON, emptyProgress, localDayKey } from './lib/progress';
 import type { Progress } from './lib/progress';
-import { RUNS_KEY, loadRun } from './lib/runs';
+import { RUNS_KEY, loadRun, saveRun } from './lib/runs';
 import type { Lesson, Station, StationReview, Step } from './lib/types';
 
 // 用真實的課程，透過真的 App 和真的上課畫面（不換掉 LessonPlayer）把課上完；每站的複習也一樣。
@@ -521,4 +521,28 @@ it('完成後可直接進入同站下一關，進度和 XP 只記一次', { time
   expect(window.location.hash).toBe(`#/lesson/${second.id}`);
   expect(screen.getByRole('region', { name: second.title })).toBeInTheDocument();
   expect(storedProgress()).toMatchObject({ completed: [first.id], xp: gained });
+});
+
+it.each(['1-1', 'review-2', 'review-7'])('最後完成 %s 時首次破關，已完成的存檔重玩不重播', { timeout: 15000 }, async id => {
+  const goals = [...stations.flatMap(s => s.lessons), ...reviews.map(reviewAsLesson)];
+  const lesson = goals.find(l => l.id === id)!;
+  const completed = goals.map(l => l.id).filter(key => key !== id);
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...emptyProgress(), completed, perfect: completed }));
+  const user = setupUser();
+  const last = lesson.steps.length - 1;
+  const stats = lesson.steps.slice(0, last).filter(isQuestion).reduce(state => recordQuestion(state, true), emptyStats());
+  for (const first of [true, false]) {
+    saveRun(window.localStorage, { lessonId: id, nextStep: last, nextStepId: lesson.steps[last].id,
+      stepCount: lesson.steps.length, stats, stepMissed: false, elapsedMs: 500 });
+    window.location.hash = '#/lesson/' + id;
+    const { unmount } = render(<App/>);
+    await playStep(user, lesson.steps[last]);
+    expect(Boolean(screen.queryByRole('heading', { name: '七站全破關！' }))).toBe(first);
+    await user.click(button('回到地圖'));
+    const replay = screen.getByText(/查看全破關紀念/);
+    expect(replay.closest('details')).not.toHaveAttribute('open');
+    await user.click(replay);
+    expect(screen.getByText('七站全破關！')).toBeVisible();
+    unmount();
+  }
 });

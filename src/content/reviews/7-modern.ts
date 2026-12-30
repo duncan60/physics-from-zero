@@ -15,7 +15,7 @@ const review: StationReview = {
     { name: '光子能量', formula: '單顆光子能量 = 普朗克常數 × 頻率' },
     { name: '光電效應', formula: '達到門檻後，逸出電子最大動能 = 光子能量 − 逸出功' },
     { name: '能階躍遷', formula: '一次放出一顆光子時，光子能量 = 初始能量 − 最後能量' },
-    { name: '放射性衰變', formula: '每過一個半衰期，平均剩餘量就除以 2。經過 n 個半衰期，平均剩餘量 = 初始量 × (1/2)ⁿ' },
+    { name: '放射性衰變', formula: '每過一個半衰期，平均剩餘量就除以 2。經過 n 個半衰期，平均剩餘量 = 初始量 × (1/2)ⁿ，也就是把初始量連續乘 n 次 1/2' },
     { name: '靜止能量', formula: 'E = m × c²，c 是真空光速' },
   ],
   traps: [
@@ -32,7 +32,8 @@ const review: StationReview = {
       answer: 10,
       unit: '個',
       wrongAnswers: [
-        { value: 12, feedback: '電子在原子核外，不計入質量數。' },
+        { value: 8, feedback: '8 是氧的質子數。氧 18 的 18 包含哪兩種粒子？怎麼找出中子那一份？' },
+        { value: 12, feedback: '你把多出來的兩個電子也算進去了。電子在原子核外，會改變核內的中子數嗎？' },
       ],
       explanation: '18 − 8 = 10。核外電子數的變化不改變中子數。',
     },
@@ -43,7 +44,7 @@ const review: StationReview = {
       answer: 6,
       unit: 'eV',
       wrongAnswers: [
-        { value: 9, feedback: '原子還保留 3 eV。' },
+        { value: 9, feedback: '9 eV 是原子起初的能量。它最後還保留 3 eV，光子能拿走全部嗎？' },
       ],
       explanation: '9 − 3 = 6 eV，原子仍在激發態。',
     },
@@ -54,7 +55,7 @@ const review: StationReview = {
       answer: 3.5,
       unit: 'eV',
       wrongAnswers: [
-        { value: 8.5, feedback: '離開金屬需要付出能量。' },
+        { value: 8.5, feedback: '光子的能量和逸出功都找到了。逸出功是電子要花掉的能量，剩下的動能能比光子原本的能量大嗎？' },
       ],
       explanation: '用光子能量減去逸出功，6 − 2.5 = 3.5 eV。',
       guide: [
@@ -71,9 +72,9 @@ const review: StationReview = {
       id: 'alpha',
       prompt: '一個原子核衰變後，原子序減少 2、質量數減少 4。最符合哪一種衰變？',
       options: [
-        { id: 'beta', label: '一次 β 負衰變', feedback: '這種衰變不會讓核子總數改變。' },
+        { id: 'beta', label: '一次 β 負衰變', feedback: 'β 負衰變確實會改變質子數。不過它保留核子總數，能解釋質量數減少 4 嗎？' },
         { id: 'alpha', label: '一次 α 衰變' },
-        { id: 'gamma', label: '單純放出 γ 射線', feedback: '光子會帶走兩個質子和兩個中子嗎？' },
+        { id: 'gamma', label: '單純放出 γ 射線', feedback: 'γ 射線能帶走能量。放出一顆光子時，會一起帶走兩個質子和兩個中子嗎？' },
       ],
       answer: 'alpha',
       explanation: '放出的氦核帶走兩個質子和兩個中子。',
@@ -85,7 +86,7 @@ const review: StationReview = {
       answer: 2000,
       unit: '個',
       wrongAnswers: [
-        { value: 4000, feedback: '這是經過兩段半衰期的結果。' },
+        { value: 4000, feedback: '你算到兩次減半後的數量了。每段 4 天，12 天總共能分成幾段？' },
       ],
       explanation: '12 天包含三段半衰期，16000 依次減半為 8000、4000、2000。',
       guide: [
@@ -116,8 +117,8 @@ const review: StationReview = {
       prompt: '太空船以一半光速向太陽等速直線飛行。船員用船上的尺和鐘測量迎面而來的陽光。光在真空中走了船上計時的 0.1 秒，船員量到光走了多遠？真空光速取每秒 30 萬公里。',
       options: [
         { id: 'same', label: '3 萬公里' },
-        { id: 'fast', label: '4.5 萬公里', feedback: '頻率可能因相對運動而變，真空中的光速也會跟著變嗎？' },
-        { id: 'slow', label: '1.5 萬公里', feedback: '要用船上測得的光速乘上船上計時的時間。' },
+        { id: 'fast', label: '4.5 萬公里', feedback: '你把船速加到光速上了。迎向光源會改變接收到的頻率，船員測到的真空光速也會改變嗎？' },
+        { id: 'slow', label: '1.5 萬公里', feedback: '你扣掉了船速。先用船員自己的尺和鐘來想，光在真空中每秒走的距離需要扣掉船移動的部分嗎？' },
       ],
       answer: 'same',
       explanation: '船員量到的真空光速仍是每秒 30 萬公里。用第 1 站的等速運動關係，距離 = 速率 × 時間 = 30 萬 × 0.1 = 3 萬公里。',

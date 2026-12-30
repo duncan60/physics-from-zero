@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { isPair, shuffle } from '../lib/match';
+import { isPair, mismatchHint, shuffle } from '../lib/match';
 import type { CheckOutcome, MatchStep } from '../lib/types';
 import { useActionGuard } from './useActionGuard';
 
@@ -37,7 +37,8 @@ export function MatchCard(props: {
   const [matchedRight, setMatchedRight] = useState<boolean[]>(() => step.pairs.map(() => false));
   const [wrong, setWrong] = useState<{ left: number; right: number } | null>(null);
   const [hadWrong, setHadWrong] = useState(false);
-  // 只給螢幕閱讀器的即時訊息：配對的結果（畫面上用顏色和圖示表示）。
+  // 提示留到下一次配對，避免錯誤閃爍結束就消失。
+  const [hint, setHint] = useState<string>();
   const [announcement, setAnnouncement] = useState('');
   const wrongTimer = useRef<number | undefined>(undefined);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -73,6 +74,7 @@ export function MatchCard(props: {
     if (isPair(step, leftText, rightText)) {
       const remaining = matchedLeft.filter((matched) => !matched).length;
       onCheck?.(remaining === 1 ? 'correct' : 'partial');
+      setHint(undefined);
       setMatchedLeft((m) => m.map((v, i) => v || i === left));
       setMatchedRight((m) => m.map((v, i) => v || i === right));
       setAnnouncement(`${leftText}、${rightText}：配對成功`);
@@ -80,6 +82,7 @@ export function MatchCard(props: {
     }
     onCheck?.('wrong');
     setHadWrong(true);
+    setHint(mismatchHint(step, leftText, rightText));
     setWrong({ left, right });
     setAnnouncement(`${leftText}、${rightText}：不是一對`);
     wrongTimer.current = window.setTimeout(() => setWrong(null), WRONG_FLASH_MS);
@@ -120,9 +123,10 @@ export function MatchCard(props: {
         {step.pairs.map((pair, i) => item('left', i, pair.left))}
         {rights.map((text, i) => item('right', i, text))}
       </div>
-      <p className="lp-sr-only" role="status">
+      <div className={hint ? 'lp-feedback lp-feedback--wrong' : 'lp-sr-only'} role="status">
         {announcement}
-      </p>
+        {hint && <p className="lp-feedback-text">{hint}</p>}
+      </div>
       <div className={done ? 'lp-feedback lp-feedback--correct' : 'lp-feedback'} role="status">
         {done && (
           <>

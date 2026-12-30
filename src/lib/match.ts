@@ -18,3 +18,8 @@ export function shuffle<T>(items: readonly T[], random: () => number): T[] {
 export function isPair(step: MatchStep, left: string, right: string): boolean {
   return step.pairs.some((pair) => pair.left === left && pair.right === right);
 }
+
+/** 用兩欄的文字比對，打亂順序或先點右欄都不影響提示。 */
+export function mismatchHint(step: MatchStep, left: string, right: string): string | undefined {
+  return step.wrongPairs?.find(pair => pair.left === left && pair.right === right)?.feedback;
+}

@@ -11,11 +11,11 @@ const lesson: Lesson = {
       prompt: '一塊強磁鐵固定在線圈內，線圈接上電流計，附近磁場也不變。等指針穩定後，會一直有感應電流嗎？',
       options: [
         { id: 'no', label: '不會' },
-        { id: 'yes', label: '會，強磁鐵可以一直供電', feedback: '磁鐵很強，但每一刻穿過線圈的磁場有改變嗎？' },
-        { id: 'slow', label: '會，電流會一直慢慢增加', feedback: '如果有電能持續輸出，能量由哪裡來？' },
+        { id: 'yes', label: '會，強磁鐵可以一直供電', feedback: '強磁鐵能讓更多磁力線穿過線圈。比較前後兩個時刻，穿過線圈的磁力線數量有改變嗎？' },
+        { id: 'slow', label: '會，電流會一直慢慢增加', feedback: '指針持續偏轉需要持續的電流。磁鐵和線圈都固定時，還有什麼在改變？' },
       ],
       answer: 'no',
-      explanation: '磁鐵和線圈相對靜止，穿過線圈的磁場也沒變。只有一個固定的磁場，無法讓這個回路持續產生電流。',
+      explanation: '穿過線圈的磁場沒有改變，所以不會產生感應電流。',
       guide: [
         {
           kind: 'concept',
@@ -36,9 +36,9 @@ const lesson: Lesson = {
       id: 'pull',
       prompt: '把磁鐵 N 極推近閉合線圈時，電流計向右偏。從同一側把它沿原路拉遠，指針怎麼偏？',
       options: [
-        { id: 'right', label: '也向右，因為仍然是 N 極', feedback: '比較磁通量增加和減少時，變化方向相同嗎？' },
+        { id: 'right', label: '也向右，因為仍然是 N 極', feedback: '靠近線圈的仍是 N 極。推近時穿過線圈的磁通量增加，拉遠時也會增加嗎？' },
         { id: 'left', label: '向左偏' },
-        { id: 'zero', label: '只有推近才會產生電流', feedback: '拉遠時，穿過線圈的磁通量也會改變。' },
+        { id: 'zero', label: '只有推近才會產生電流', feedback: '推近確實會讓指針偏轉。拉遠時穿過線圈的磁通量也在變，這次變化的方向相同嗎？' },
       ],
       answer: 'left',
       explanation: '磁通量的變化方向顛倒，感應電流的方向也顛倒。',
@@ -57,18 +57,19 @@ const lesson: Lesson = {
       answer: 3,
       unit: '倍',
       wrongAnswers: [
-        { value: 4, feedback: '兩次花費的時間相差四秒。題目問的是倍數。' },
+        { value: 4, feedback: '兩次確實相差 4 秒。題目問的是倍數，同樣的變化量從 6 秒縮短成 2 秒，原本的時間是現在的幾倍？' },
       ],
       explanation: '變化量相同，時間剩三分之一，平均變化率變成三倍。',
       guide: [
         {
           kind: 'number',
           id: 'compare',
-          prompt: '原本的 6 秒裡裝得下幾段 2 秒？',
-          answer: 3,
-          unit: '段',
-          explanation: '把同樣的變化集中在其中一段，平均每秒的變化就更大。',
+          prompt: '先換一組數字。線圈的磁通量在 8 秒內改變 16 個單位，平均每秒改變幾個單位？',
+          answer: 2,
+          unit: '單位',
+          explanation: '用總變化量除以時間，就得到每秒的平均變化量。',
         },
+        { kind: 'concept', id: 'ratio-idea', title: '比較同一段變化', body: ['如果同樣的 16 個單位只花 4 秒，每秒的變化會怎樣？回到原題，用同樣的方式比較 6 秒和 2 秒兩種情況。'] },
       ],
     },
     {

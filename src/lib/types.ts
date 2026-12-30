@@ -31,7 +31,7 @@ export interface FormulaStep { kind: 'formula'; id: string; prompt: string; tile
 // cartMass 是購物車的質量（公斤），畫面上標示出來、用來算加速度；要和題目裡說的質量一樣（content.test.ts 會檢查）。
 export interface SliderStep { kind: 'slider'; id: string; prompt: string; quantity: string; unit: string; min: number; max: number; step: number; initial: number; answer: number; tolerance?: number; tooLow: string; tooHigh: string; explanation: string; anim: 'cart'; cartMass?: number; guide?: GuideStep[] }
 export interface MatchPair { left: string; right: string }
-export interface MatchStep { kind: 'match'; id: string; prompt: string; pairs: MatchPair[]; explanation: string } // 沒有 guide、沒有看解答
+export interface MatchStep { kind: 'match'; id: string; prompt: string; pairs: MatchPair[]; wrongPairs?: (MatchPair & { feedback: string })[]; explanation: string } // 沒有 guide、沒有看解答
 export type QuestionStep = ChoiceStep | NumberStep | TableStep | FormulaStep | SliderStep;
 export type GuideStep = ConceptStep | ChoiceStep | NumberStep | TableStep; // 引導裡的題目不會再有 guide
 export type Step = ConceptStep | QuestionStep | SimStep | MatchStep;

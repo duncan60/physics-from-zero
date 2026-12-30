@@ -11,7 +11,7 @@ it('少一次複習時不顯示全破關，星數只計課程與複習的完美�
   const { rerender } = render(<JourneyComplete progress={{ ...progress, completed: ids.filter(id => id !== 'review-2') }}/>);
   expect(screen.queryByText('七站全破關！')).toBeNull();
   rerender(<JourneyComplete progress={progress}/>);
-  expect(screen.getByText('★ 55 / 55 · 2302 XP')).toBeVisible();
+  expect(screen.getByText('完美 ★ 55 / 55 · 2302 XP')).toBeVisible();
   rerender(<JourneyComplete progress={{ ...progress, perfect: ids.slice(1) }}/>);
   expect(screen.getByText(/剩下的 1 顆星/)).toBeVisible();
 });

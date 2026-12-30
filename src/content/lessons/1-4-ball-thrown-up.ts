@@ -135,17 +135,13 @@ const ballThrownUp: Lesson = {
     {
       kind: 'choice',
       id: 'falling',
-      prompt: '電梯正在下降。往上為正，此刻速度是 −2 公尺/秒，加速度是 −1 公尺/秒²。電梯的速率正在變快還是變慢？',
+      prompt: '公車正在倒車入庫。往前為正，此刻速度是 −4 公尺/秒，加速度是 +2 公尺/秒²。公車的速率正在變快還是變慢？',
       options: [
-        { id: 'faster', label: '變快' },
-        {
-          id: 'slower',
-          label: '變慢',
-          feedback: '負號表示方向。把電梯的速度和加速度分別畫成箭頭，兩支箭頭指向哪裡？',
-        },
+        { id: 'slower', label: '變慢' },
+        { id: 'faster', label: '變快', feedback: '正號代表加速度朝前。公車此刻往哪裡開？加速度和速度的方向相同嗎？' },
       ],
-      answer: 'faster',
-      explanation: '速度和加速度都向下，所以電梯越來越快。若加速度保持不變，1 秒後速度就是 −3 公尺/秒，速率從 2 增加到 3 公尺/秒。',
+      answer: 'slower',
+      explanation: '公車往後開，加速度朝前，兩者方向相反。若加速度保持不變，1 秒後速度變成 −2 公尺/秒，速率從 4 降到 2 公尺/秒。',
     },
     {
       kind: 'choice',

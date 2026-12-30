@@ -121,6 +121,7 @@ const forceAndAcceleration: Lesson = {
       tileLabels: ['空車質量', '力', '滿車質量', undefined, undefined, undefined],
       accepted: [[FORCE, '÷', FULL_MASS]],
       wrongForms: [
+        { tokens: [EMPTY_MASS, '÷', FORCE], feedback: '你找到了推力。10 公斤是哪一台車的質量？再看看加速度的公式，哪個量要放在除號前面？' },
         {
           tokens: [FULL_MASS, '÷', FORCE],
           feedback:

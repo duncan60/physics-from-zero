@@ -10,9 +10,9 @@ const lesson: Lesson = {
       id: 'apple',
       prompt: '一張紅紙只反射紅光，其他可見光都吸收。在暗室中只用藍光照它，看起來如何？',
       options: [
-        { id: 'red', label: '紙是紅的，仍然鮮紅', feedback: '燈光裡有可以被它反射的紅光嗎？' },
+        { id: 'red', label: '紙是紅的，仍然鮮紅', feedback: '這張紙在白光下確實呈紅色。換成只有藍光的光源，還有紅光能被它反射嗎？' },
         { id: 'black', label: '接近黑色' },
-        { id: 'blue', label: '被藍光照就一定是藍色', feedback: '這張紙會把入射的藍光反射到眼睛嗎？' },
+        { id: 'blue', label: '被藍光照就一定是藍色', feedback: '照到紙面的是藍光。要看見藍色，藍光還得進入眼睛，這張紙會反射它嗎？' },
       ],
       answer: 'black',
       explanation: '光源沒有紅光，紙又吸收藍光，幾乎沒有可見光進入眼睛。',
@@ -23,6 +23,7 @@ const lesson: Lesson = {
           title: '分兩次檢查',
           body: ['先列出光源有哪些顏色，再留下表面能反射的顏色。兩邊有重疊嗎？'],
         },
+        { kind: 'concept', id: 'apple-idea', title: '把光送到眼睛', body: ['先用白光試想一次。紅光從燈到紙，再從紙到眼睛。換成藍光後，這兩段路徑還能接起來嗎？'] },
       ],
     },
     {
@@ -37,8 +38,8 @@ const lesson: Lesson = {
       prompt: '螢幕上一個白點由紅、綠、藍三個發光單元組成。只關掉藍色，剩下的紅、綠光混合後通常看起來像什麼？',
       options: [
         { id: 'yellow', label: '黃色' },
-        { id: 'dark', label: '完全變黑', feedback: '還有兩個發光單元在工作。' },
-        { id: 'blue', label: '藍色更明顯', feedback: '哪一個發光單元被關掉了？' },
+        { id: 'dark', label: '完全變黑', feedback: '少了一種光，亮度會降低。紅、綠兩個發光單元還在工作，眼睛完全收不到光嗎？' },
+        { id: 'blue', label: '藍色更明顯', feedback: '藍色原本是白光的一部分。再看開關，藍色單元還有發光嗎？' },
       ],
       answer: 'yellow',
       explanation: '紅、綠色光以適當比例相加，會讓人看見黃色。',
@@ -56,7 +57,7 @@ const lesson: Lesson = {
       answer: 1.5,
       unit: '倍',
       wrongAnswers: [
-        { value: 0.67, feedback: '乙的波長短，在相同距離內能排下更多還是更少個波長？' },
+        { value: 0.67, feedback: '你比較了兩個波長。乙的波長較短，在相同波速下，每秒通過的波峰較多還是較少？' },
       ],
       explanation: '兩束光速度相同。頻率和波長成反比，600 ÷ 400 = 1.5。',
       guide: [

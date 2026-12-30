@@ -18,8 +18,8 @@ const lesson: Lesson = {
       answer: 5,
       unit: 'eV',
       wrongAnswers: [
-        { value: 7, feedback: '只有回到基態才會釋放全部 7 eV。' },
-        { value: 9, feedback: '放出能量後原子能量減少，該找出哪兩個量的差？' },
+        { value: 7, feedback: '7 eV 是起點的能量。原子最後還留在 2 eV 那一階，光子能把原本的能量全帶走嗎？' },
+        { value: 9, feedback: '你把起點和終點相加了。原子放出光子後能量降低，要找少掉多少該用哪個運算？' },
       ],
       explanation: '原子還保留 2 eV，放出的是差額 7 − 2 = 5 eV。',
       guide: [
@@ -31,6 +31,7 @@ const lesson: Lesson = {
           unit: 'eV',
           explanation: '若終點高了 2 eV，光子帶走的能量就會少一些。',
         },
+        { kind: 'concept', id: 'drop-idea', title: '畫出能階差', body: ['在直尺上標記起點和終點。光子拿走的能量對應兩個刻度間的距離，該從哪一個刻度開始量？'] },
       ],
     },
     {
@@ -44,9 +45,9 @@ const lesson: Lesson = {
       id: 'up',
       prompt: '簡化模型只有 0、2、7 eV 三個能階。原子在基態，只吸收一顆光子跳到 7 eV，應選哪一顆？',
       options: [
-        { id: 'five', label: '5 eV，等於上面兩階的差', feedback: '原子一開始在 2 eV 那一階嗎？' },
+        { id: 'five', label: '5 eV，等於上面兩階的差', feedback: '5 eV 確實是上面兩階的能量差。題目說原子從基態出發，起點是哪一階？' },
         { id: 'seven', label: '7 eV' },
-        { id: 'nine', label: '9 eV，多一點也能湊合', feedback: '只考慮這三個能階，多出來的能量能去哪裡？' },
+        { id: 'nine', label: '9 eV，多一點也能湊合', feedback: '9 eV 足以跨過這個能量差，但模型只允許三個能階。完整吸收一顆後，有能階能容納多出的能量嗎？' },
       ],
       answer: 'seven',
       explanation: '從基態出發，需要 7 − 0 = 7 eV。',
@@ -70,8 +71,8 @@ const lesson: Lesson = {
       prompt: '從同一個 7 eV 能階出發，甲跳到基態，乙跳到 2 eV。哪一顆光子的頻率比較高？',
       options: [
         { id: 'a', label: '甲放出的光子' },
-        { id: 'b', label: '乙，因為終點能量比較高', feedback: '留在原子的能量越多，光子帶走的能量如何？' },
-        { id: 'same', label: '起點一樣，所以相同', feedback: '要比能階差，除了起點還要看哪裡？' },
+        { id: 'b', label: '乙，因為終點能量比較高', feedback: '乙的終點確實較高。原子自己留下的能量越多，能分給光子的能量會越多還是越少？' },
+        { id: 'same', label: '起點一樣，所以相同', feedback: '兩者起點相同。畫出兩支向下的箭頭，終點不同時，箭頭跨過的能量差也相同嗎？' },
       ],
       answer: 'a',
       explanation: '甲的光子帶 7 eV，乙的帶 5 eV。光子能量越大，頻率越高。',

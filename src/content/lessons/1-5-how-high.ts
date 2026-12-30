@@ -230,6 +230,9 @@ const howHigh: Lesson = {
       kind: 'match',
       id: 'formula-match',
       prompt: '物體沿直線運動，加速度不變。先點一個名稱，再點它的公式，配成一對。',
+      wrongPairs: [
+        { left: '平均速度', right: '（最後 − 一開始）÷ 時間', feedback: '相減能找出速度的變化。若要算等加速度運動的平均速度，該怎麼取起點和終點速度的平均？' },
+      ],
       pairs: [
         { left: '平均速度', right: '（一開始 + 最後）÷ 2' },
         { left: '加速度', right: '（最後 − 一開始）÷ 時間' },

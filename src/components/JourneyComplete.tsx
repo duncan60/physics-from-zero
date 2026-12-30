@@ -5,8 +5,12 @@ import { StationIcon } from './SpaceArt';
 const reviews = stations.filter(s => reviewOf(s.id)).map(s => reviewLessonId(s.id));
 const goals = [...orderedLessonIds, ...reviews];
 
+export function hasCompletedJourney(progress: Progress): boolean {
+  return goals.every(id => progress.completed.includes(id));
+}
+
 export function JourneyComplete({ progress }: { progress: Progress }) {
-  if (!goals.every(id => progress.completed.includes(id))) return null;
+  if (!hasCompletedJourney(progress)) return null;
   const stars = goals.filter(id => progress.perfect.includes(id)).length;
   return <section className="journey" aria-label="全破關紀念" role="region">
     <svg className="journey-medal" viewBox="0 0 200 96" aria-hidden="true">
@@ -26,7 +30,7 @@ export function JourneyComplete({ progress }: { progress: Progress }) {
     <div className="journey-track" aria-hidden="true">
       {stations.map(s => <StationIcon key={s.id} id={s.id}/>)}
     </div>
-    <strong>★ {stars} / {goals.length}　·　{progress.xp} XP</strong>
+    <strong>完美 ★ {stars} / {goals.length}　·　{progress.xp} XP</strong>
     <p>{stars === goals.length ? '每一關都拿到完美，整片星空都亮了！' : '回到各站的集星任務，挑戰剩下的 ' + (goals.length - stars) + ' 顆星。'}</p>
   </section>;
 }

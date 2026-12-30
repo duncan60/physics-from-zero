@@ -24,12 +24,13 @@ const lesson: Lesson = {
       tiles: ['6', '×', '5', '12', '÷'],
       accepted: [['12', '÷', '6']],
       wrongForms: [
-        { tokens: ['12', '×', '6'], feedback: '固定電壓時，電阻越大電流越小。哪個運算能讓結果變小？' },
+        { tokens: ['6', '÷', '12'], feedback: '電阻和電壓都找對了。固定電阻時，電壓越大，電流也越大。要讓結果跟著電壓增加，哪個數該放在除號前面？' },
+        { tokens: ['12', '×', '6'], feedback: '電壓和電阻都找對了。固定電壓時，電阻越大電流越小。用乘法，算出來的電流會跟著變小嗎？' },
       ],
       answer: 2,
       unit: 'A',
       wrongAnswers: [
-        { value: 10, feedback: '這是五秒通過的電荷量，電流要看每一秒。' },
+        { value: 10, feedback: '你算到 5 秒內通過的電荷量。電流的單位是每秒幾庫侖，要把這些電荷分成幾份？' },
       ],
       explanation: '電流 = 電壓 ÷ 電阻 = 12 ÷ 6 = 2 A。通電多久會影響累積電荷量。',
       guide: [
@@ -62,7 +63,7 @@ const lesson: Lesson = {
       answer: 18,
       unit: 'Ω',
       wrongAnswers: [
-        { value: 4.5, feedback: '相乘得到的是功率。試著用電流乘上你的電阻，能回到 9 V 嗎？' },
+        { value: 4.5, feedback: '你把電壓和電流相乘了。試著把 4.5 Ω 乘回 0.5 A，能得到原來的 9 V 嗎？' },
       ],
       explanation: '電阻 = 電壓 ÷ 電流 = 9 ÷ 0.5 = 18 Ω。',
     },
@@ -71,9 +72,9 @@ const lesson: Lesson = {
       id: 'scale',
       prompt: '電壓和電阻同時加倍，電流會怎麼變？',
       options: [
-        { id: 'double', label: '也跟著變成兩倍', feedback: '電壓加倍會讓電流增加，電阻加倍又會怎樣？' },
+        { id: 'double', label: '也跟著變成兩倍', feedback: '電壓加倍確實會使電流加倍，前提是電阻不變。接著讓電阻也加倍，電流又會怎麼變？' },
         { id: 'same', label: '維持原值' },
-        { id: 'quarter', label: '變成原來的四分之一', feedback: '兩個量對電流的影響方向相反。' },
+        { id: 'quarter', label: '變成原來的四分之一', feedback: '電阻加倍確實會讓電流減半。再把分子上的電壓也加倍，電流會繼續減少嗎？' },
       ],
       answer: 'same',
       explanation: '電壓和電阻的比值沒變，電流也沒變。',
@@ -86,6 +87,7 @@ const lesson: Lesson = {
           unit: 'A',
           explanation: '再算 8 V 除以 4 Ω，比較兩次的結果。',
         },
+        { kind: 'concept', id: 'scale-idea', title: '只改一個條件試試', body: ['先讓電壓加倍，保留原來的電阻。接著把電阻也加倍。把這兩次變化接起來，跟一開始的電流比較。'] },
       ],
     },
   ],

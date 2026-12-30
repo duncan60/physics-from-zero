@@ -73,6 +73,10 @@ const lesson: Lesson = {
     {
       kind: 'match', id: 'changes',
       prompt: '根據物態變化，配對過程名稱和吸放熱方向。',
+      wrongPairs: [
+        { left: '冰變成水', right: '汽化、吸熱', feedback: '兩種變化都會吸熱。汽化後是氣體，冰變成水之後是哪一種狀態？' },
+        { left: '水變成水蒸氣', right: '熔化、吸熱', feedback: '都是吸熱的過程。熔化從固體開始，水變成水蒸氣是從哪一種狀態開始？' },
+      ],
       pairs: [
         { left: '冰變成水', right: '熔化、吸熱' },
         { left: '水結成冰', right: '凝固、放熱' },

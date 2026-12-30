@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import { ExtensionLesson } from './ExtensionLesson';
 import { OrbitBuddy } from './OrbitBuddy';
 import { XP_PER_FIRST_TRY } from '../lib/progress';
 import { StationIcon } from './SpaceArt';
@@ -262,6 +263,7 @@ function CompleteView(props: {
           <li className="lp-complete-stat lp-complete-stat--accuracy">{`正確率 ${result.accuracy}%`}</li>
           <li className="lp-complete-stat lp-complete-stat--time">{`花了 ${formatDuration(result.durationMs)}`}</li>
         </ul>
+        {lesson.id === '5-6' && <ExtensionLesson stationId={5} />}
         <div className="lp-actions">
           {onShowStationSummary !== undefined && (
             <button type="button" {...guard(onShowStationSummary, 'lp-button lp-button--primary')}>
