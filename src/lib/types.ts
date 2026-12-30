@@ -8,7 +8,7 @@
 export interface VtLine { points: [number, number][]; label?: string; shadeBelow?: boolean }
 export interface VtGraph { tMax: number; vMax: number; vStep: number; lines: VtLine[]; box?: { t: number; v: number }; caption: string }
 // 觀念卡、選擇題、數字題、表格題可以帶一張速度–時間圖（graph），畫在內文或題目文字下面、繼續按鈕或作答區上面；引導裡的步驟也一樣。
-export interface ConceptStep { kind: 'concept'; id: string; title?: string; body: string[]; graph?: VtGraph; diagram?: 'work-direction' }
+export interface ConceptStep { kind: 'concept'; id: string; title?: string; body: string[]; graph?: VtGraph; diagram?: 'work-direction' | 'field' | 'motor' | 'connections' }
 export interface ChoiceOption { id: string; label: string; feedback?: string }
 export interface ChoiceStep { kind: 'choice'; id: string; prompt: string; options: ChoiceOption[]; answer: string; explanation: string; guide?: GuideStep[]; graph?: VtGraph }
 export interface WrongAnswer { value: number; feedback: string }
@@ -17,7 +17,7 @@ export type TableCell = string | { answer: number; tolerance?: number };
 export interface TableRow { label: string; cells: TableCell[] }
 // retryHint（可選）：答錯時「還不對」下面的提示，取代通用的表格提示（那一句是寫給「每一格依序變化」的表格的）。只指方向，不說出答案。
 export interface TableStep { kind: 'table'; id: string; prompt: string; columns: string[]; rows: TableRow[]; explanation: string; guide?: GuideStep[]; graph?: VtGraph; retryHint?: string }
-export interface SimStep { kind: 'sim'; id: string; sim: 'bus-ball' | 'energy-drop' | 'rope-wave' | 'sound-waves' | 'mix-water' | 'ohm' | 'circuits' | 'reflection' | 'refraction' | 'lens' | 'photons' | 'half-life'; prompt: string }
+export interface SimStep { kind: 'sim'; id: string; sim: 'net-force' | 'light-clock' | 'bus-ball' | 'energy-drop' | 'rope-wave' | 'sound-waves' | 'mix-water' | 'ohm' | 'circuits' | 'reflection' | 'refraction' | 'lens' | 'photons' | 'half-life'; prompt: string }
 export interface FormulaWrongForm { tokens: string[]; feedback: string }
 // 算對、但寫法比正式寫法省略了什麼（例如省略 + 0）：tokens 要是 accepted 裡的某一種寫法（不是第一個），note 是算式下面一則中性的「提醒」（算式拼對、進到第 2 步時就出現），輕輕說明正式寫法。
 export interface FormulaAcceptedNote { tokens: string[]; note: string }

@@ -913,12 +913,12 @@ it('第 2 站複習的月球購物車滑桿：購物車 15 公斤', () => {
   expect(reviewOf(2)?.steps.find((s) => s.id === 'moon-cart-force')).toMatchObject({ kind: 'slider', anim: 'cart', cartMass: 15, answer: 30 });
 });
 
-// 第 2 站複習涵蓋 2-5～2-7：重點、公式都留著條件（不考慮空氣阻力、同一條直線、正向力 = 重力只是「這一題」）。
-it('第 2 站重點與公式涵蓋 2-5～2-7：平衡、這一題的正向力、落下的加速度 g；合力只算同一條直線上的力', () => {
+// 第 2 站複習涵蓋 2-5～2-7：重點、公式都留著條件（不考慮空氣阻力、同一條直線、正向力 = 重力只在此條件下成立）。
+it('第 2 站重點與公式涵蓋 2-5～2-7：平衡、靜置書本的正向力、落下的加速度 g；合力只算同一條直線上的力', () => {
   const review = reviewOf(2);
   const points = review?.points ?? [];
   expect(points.find((p) => p.includes('平衡'))).toContain('合力是 0');
-  expect(points.find((p) => p.includes('正向力'))).toContain('這一題');
+  expect(points.find((p) => p.includes('正向力'))).toContain('這時兩者一樣大');
   expect(points.find((p) => p.includes('落下的加速度'))).toContain('不考慮空氣阻力');
   const formulas = review?.formulas ?? [];
   expect(formulas.find((f) => f.name.startsWith('合力'))?.name).toContain('同一條直線');
@@ -1649,7 +1649,7 @@ it.each([
   ['3-2', 'calculate', 4 * 3 ** 2 / 2, 'J'],
   ['3-3', 'lift-gravity', -50 * 3, 'J'],
   ['3-4', 'bounce', 50 - 18, 'J'],
-  ['3-6', 'rebound', 6 - (-6), 'N·s'],
+  ['3-6', 'rebound', 6 - (-6), '牛頓·秒'],
   ['3-7', 'join', (2 * 6 + 4 * 0) / (2 + 4), '公尺/秒'],
   ['3-7', 'head-on', (2 * 3 - 3 * 2) / (2 + 3), '公尺/秒'],
   ['review-3', 'slide', 90 - 25, 'J'],
@@ -1794,4 +1794,29 @@ it.each([
   if (step?.kind !== 'choice') throw new Error(`${stepId} 不是選擇題`);
   expect(step.prompt).toContain(condition);
   expect(step.answer).toBe(answer);
+});
+
+it('雪橇的速度、動量、動能和煞車平均合力共用同一組條件', () => {
+  const mass = 50;
+  const speed = 4;
+  const duration = 5;
+  expect(findStep('review-3', 'sled')).toMatchObject({
+    prompt: expect.stringContaining('50 公斤'),
+    pairs: [
+      { left: '速度', right: '−4 公尺/秒' },
+      { left: '速率', right: '4 公尺/秒' },
+      { left: '動量', right: `−${mass * speed} 公斤·公尺/秒` },
+      { left: '動能', right: `${mass * speed ** 2 / 2} J` },
+    ],
+  });
+  expect(findStep('review-3', 'sled-brake')).toMatchObject({ answer: mass * speed / duration, unit: 'N' });
+});
+
+it.each([
+  ['review-4', 'kettle', 200 * 4.2 * (30 - 25) / 420, '秒'],
+  ['5-5', 'cost', 800 / 1000 * 5 * 3 * 4, '元'],
+  ['review-5', 'motor', 9 * 3 - 15, 'W'],
+  ['6-1', 'sun', 300000 * 500 / 100000000, '億公里'],
+] as const)('%s 的 %s 符合題意和單位換算', (lesson, id, answer, unit) => {
+  expect(findStep(lesson, id)).toMatchObject({ answer, unit });
 });

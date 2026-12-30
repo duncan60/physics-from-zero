@@ -99,6 +99,14 @@ npm run build   # 檢查型別並打包到 dist/
      - 有 3 個以上選項的題目裡，正確選項是最長（字數嚴格最多）的那一個，最多一半。這一條只看主步驟。
    - 不放 emoji。
 
+### 每課上線前檢查
+
+- [ ] 第一次用到新名詞、符號或單位時，學習者已經看過定義，或能在當下的題幹讀到說明。
+- [ ] 逐步試做，確認前一張筆記、實驗預設值和前一題都沒有直接給出下一題的答案。
+- [ ] 確認情境、數值、量級和單位合理。重新計算正解、常見錯誤、提示和後續連動題，並測試實驗的邊界值。
+
+第 2 到第 6 站的重點頁各有一堂可展開的延伸課，內容在 `src/content/extensions.ts`。延伸練習不計入 XP、星星及解鎖條件。完成 48 課與 7 次複習後，地圖會顯示全破關紀念。
+
 ### 每站的重點與複習
 
 每一站可以有一份重點總結與複習，放在 `src/content/reviews/`，檔名是 `站號-英文名稱.ts`（例如 `1-motion.ts`），一樣會自動讀到。檔案裡用 `export default` 匯出一個 `StationReview`（可以參考 `1-motion.ts`），`stationId` 要和檔名開頭一樣，一站只能有一個。`npm test` 會檢查：
@@ -121,7 +129,7 @@ npm run build   # 檢查型別並打包到 dist/
 | `formula` | 先拼算式，再填計算結果 |
 | `slider` | 拖曳滑桿調整推力，檢查看購物車加速 |
 | `match` | 點選左右兩欄中的配對項目 |
-| `sim` | 互動模擬：`bus-ball`（公車與球）、`energy-drop`（落球與力學能）、`rope-wave`（繩波）、`sound-waves`（單音比較）、`mix-water`（冷熱水混合）、`ohm`（電流表）、`circuits`（串並聯）、`reflection`（反射）、`refraction`（折射）、`lens`（凸透鏡）、`photons`（光電效應）、`half-life`（半衰期）。新增模擬需要寫畫面的程式碼 |
+| `sim` | 互動模擬：`bus-ball`（公車與球）、`net-force`（合力推車）、`energy-drop`（落球與力學能）、`rope-wave`（繩波）、`sound-waves`（單音比較）、`mix-water`（冷熱水混合）、`ohm`（電流表）、`circuits`（串並聯）、`reflection`（反射）、`refraction`（折射）、`lens`（凸透鏡）、`photons`（光電效應）、`half-life`（半衰期）、`light-clock`（光鐘）。新增模擬需要寫畫面的程式碼 |
 
 選擇題、數字題、表格題、拼算式和滑桿題都可以加 `guide`，是答錯之後的分步引導（一串小問題或觀念卡）。
 

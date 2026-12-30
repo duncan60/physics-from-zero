@@ -1,3 +1,4 @@
+import { JourneyComplete } from './components/JourneyComplete';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { Footer } from './components/Footer';
@@ -235,6 +236,7 @@ export default function App(): React.JSX.Element {
         onExit={backToMap}
         onShowStationSummary={stationSummaryAfter(lesson.id)}
         isReview={isReview}
+        journey={isReview ? <JourneyComplete progress={progress} /> : undefined}
         runStorage={getStorage()}
       />
     );

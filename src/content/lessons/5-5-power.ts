@@ -52,7 +52,7 @@ const lesson: Lesson = {
       kind: 'concept',
       id: 'bill',
       title: '電費單上的一度電',
-      body: ['1 千瓦（kW）= 1000 W。功率 1 kW 的電器使用一小時，消耗 1 千瓦小時（kWh），俗稱一度電。', '同樣都用一小時，電功率較大的電器耗電較多。比較不同使用時間時，要把時間一起乘進去。'],
+      body: ['1 千瓦（kW）= 1000 W。功率 1 kW 的電器使用一小時，消耗 1 千瓦小時（kWh），俗稱一度電。', '若每度的單價固定，電費 = 用電度數 × 每度單價。先把功率換成千瓦，乘上使用的小時數，就能算出度數。'],
     },
     {
       kind: 'number',
@@ -76,16 +76,19 @@ const lesson: Lesson = {
       ],
     },
     {
-      kind: 'choice',
+      kind: 'number',
       id: 'cost',
-      prompt: '甲電器 2 kW 用半小時，乙電器 0.5 kW 用 2 小時。哪一個消耗的電能較多？',
-      options: [
-        { id: 'tie', label: '兩個一樣多' },
-        { id: 'a', label: '甲，因為功率比較大', feedback: '甲消耗電能較快，但用了多久？' },
-        { id: 'b', label: '乙，因為開的時間比較長', feedback: '乙用得久，但每小時用幾度？' },
+      prompt: '一台 800 W 電暖器每天以固定功率運轉 5 小時，連用 3 天。假設每度電 4 元，不計其他費用，這三天要付多少元？',
+      answer: 48,
+      unit: '元',
+      wrongAnswers: [
+        { value: 12, feedback: '這是三天用掉的度數。每度要付多少元？' },
+        { value: 16, feedback: '這是一天的電費。這台電暖器用了幾天？' },
       ],
-      answer: 'tie',
-      explanation: '甲用 2 × 0.5 = 1 度，乙也用 0.5 × 2 = 1 度。',
+      explanation: '800 W = 0.8 kW。三天用掉 0.8 × 5 × 3 = 12 度，電費是 12 × 4 = 48 元。',
+      guide: [
+        { kind: 'number', id: 'daily-kwh', prompt: '電暖器的功率為 0.8 kW。開 5 小時會用掉幾度電？', answer: 4, unit: '度', explanation: '一天用 0.8 × 5 = 4 度。接著算三天的度數，再乘每度的單價。' },
+      ],
     },
   ],
 };

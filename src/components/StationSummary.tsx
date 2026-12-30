@@ -1,3 +1,4 @@
+import { ExtensionLesson } from './ExtensionLesson';
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { StationReview } from '../lib/types';
@@ -65,6 +66,8 @@ export function StationSummary({ review, stationTitle, onStart, onBack }: Props)
         <ArrowDownIcon />
         直接做複習題
       </button>
+
+      <ExtensionLesson key={review.stationId} stationId={review.stationId}/>
 
       <Part title="重點" className="summary-points">
         {/* 內容固定不變，用位置當 key 就好 */}

@@ -27,7 +27,7 @@ const lesson: Lesson = {
     },
     {
       kind: 'sim', id: 'mix', sim: 'mix-water',
-      prompt: '冷水固定 100 公克、20°C，熱水是 80°C。調整熱水的質量，觀察混合溫度。熱水加倍時，哪一邊的溫度改變得比較少？',
+      prompt: '冷水 20°C，熱水 80°C，只有兩份水交換熱量。先讓熱水加倍，再讓冷水比較多。混合後的溫度比較接近哪一杯？',
     },
     {
       kind: 'choice', id: 'more-cold',

@@ -1,3 +1,4 @@
+import { ElectromagnetismFigure } from './ElectromagnetismFigure';
 import type { ConceptStep } from '../../lib/types';
 import { useActionGuard } from '../useActionGuard';
 import { VtGraphView } from './VtGraphView';
@@ -17,6 +18,7 @@ export function ConceptView(props: { step: ConceptStep; onContinue: () => void }
       ))}
       {step.graph !== undefined && <VtGraphView graph={step.graph} />}
       {step.diagram === 'work-direction' && <WorkDirection />}
+      {step.diagram && step.diagram !== 'work-direction' && <ElectromagnetismFigure diagram={step.diagram} />}
       <div className="lp-actions">
         <button type="button" {...guard(onContinue, 'lp-button lp-button--primary')}>
           繼續

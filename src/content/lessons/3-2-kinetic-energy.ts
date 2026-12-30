@@ -39,7 +39,7 @@ const kineticEnergy: Lesson = {
     {
       kind: 'concept',
       id: 'square-speed',
-      title: '速率要乘兩次',
+      title: '速率要乘上自己',
       body: [
         '動能 = 質量 × 速率 × 速率 ÷ 2。',
         '質量用公斤，速率用公尺/秒，算出的動能就是焦耳（J）。',
@@ -80,7 +80,7 @@ const kineticEnergy: Lesson = {
         { label: '加重', cells: ['8', '2', { answer: 16 }] },
         { label: '加快', cells: ['4', '4', { answer: 32 }] },
       ],
-      retryHint: '用同一行的數字算。質量只乘一次，速率要乘兩次，最後再除以 2。',
+      retryHint: '用同一行的數字算。先把速率乘上自己，再乘上質量，最後再除以 2。',
       explanation: '加重後，8 × 2 × 2 ÷ 2 = 16 J，是原來的 2 倍。加快後，4 × 4 × 4 ÷ 2 = 32 J，是原來的 4 倍。速率加倍，公式裡的兩個速率都跟著加倍。',
       guide: [
         {

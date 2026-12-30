@@ -8,14 +8,14 @@ const lesson: Lesson = {
     {
       kind: 'choice',
       id: 'neutral',
-      prompt: '一顆中性的碳原子有 6 個質子、8 個中子。它的核外有幾個電子？',
+      prompt: '一顆中性的鈉原子有 11 個質子、12 個中子。它的核外有幾個電子？',
       options: [
-        { id: 'eight', label: '8 個，跟中子一樣多', feedback: '中子本身不帶電，需要電子來抵消嗎？' },
-        { id: 'six', label: '6 個' },
-        { id: 'all', label: '14 個，等於核內粒子總數', feedback: '只有質子在原子核內帶正電。' },
+        { id: 'twelve', label: '12 個，跟中子一樣多', feedback: '中子本身不帶電，需要電子來抵消嗎？' },
+        { id: 'eleven', label: '11 個' },
+        { id: 'all', label: '23 個，等於核內粒子總數', feedback: '只有質子在原子核內帶正電。' },
       ],
-      answer: 'six',
-      explanation: '質子和電子的電荷量大小相等、正負相反。6 個電子剛好抵消 6 個質子的正電。',
+      answer: 'eleven',
+      explanation: '質子和電子的電荷量大小相等、正負相反。11 個電子剛好抵消 11 個質子的正電。',
       guide: [
         {
           kind: 'concept',
