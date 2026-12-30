@@ -1,3 +1,7 @@
+import { RaysSim } from './OpticsSims';
+import { MixWaterSim } from './MixWaterSim';
+import { PhotonsSim } from './ModernSims';
+import { LightClockSim, NetForceSim } from './MotionSims';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { EnergyDropSim } from './EnergyDropSim';
@@ -91,4 +95,73 @@ it('減少動態效果時可直接看終點，仍能手動選擇中間狀態', (
   expect(reading()).toContain('離地 0 公尺');
   fireEvent.change(screen.getByRole('slider'), { target: { value: '2.5' } });
   expect(reading()).toContain('重力位能 25 J，動能 25 J');
+});
+
+const slide = (name: string, value: number) => fireEvent.change(screen.getByRole('slider', { name }), { target: { value } });
+
+it('切換水到空氣只翻轉光路，越過臨界角時全反射', () => {
+  const { container } = render(<RaysSim mode="refraction"/>);
+  const rays = container.querySelector('.ray-paths');
+  expect(rays).toHaveAttribute('transform', 'translate(160 140)');
+  click('水到空氣');
+  expect(screen.getByText('水')).toHaveAttribute('y', '263');
+  expect(screen.getByText('空氣')).toHaveAttribute('y', '25');
+  expect(rays).toHaveAttribute('transform', 'translate(160 140) scale(1 -1)');
+  slide('入射角', 48);
+  expect(reading()).toContain('折射角');
+  slide('入射角', 49);
+  expect(reading()).toContain('全反射，反射角 49°');
+  click('空氣到水');
+  expect(reading()).toContain('折射角');
+});
+
+it('光子數改變能逸出的電子數，單顆能量決定門檻與動能', () => {
+  const { container } = render(<PhotonsSim/>);
+  slide('每秒入射光子數', 5);
+  expect(container.querySelectorAll('.photoelectron')).toHaveLength(0);
+  slide('單顆光子能量', 3);
+  expect(container.querySelectorAll('.photoelectron')).toHaveLength(5);
+  expect(container.querySelectorAll('.emission')).toHaveLength(0);
+  slide('單顆光子能量', 5);
+  expect(container.querySelectorAll('.emission')).toHaveLength(5);
+  slide('每秒入射光子數', 1);
+  expect(container.querySelectorAll('.emission')).toHaveLength(1);
+  expect(reading()).toContain('最大動能 2 eV');
+});
+
+it('混合後的溫度以兩份質量加權，最大水量不溢出', () => {
+  render(<MixWaterSim/>);
+  slide('冷水質量', 300);
+  expect(reading()).toContain('混合後 400 公克，35°C');
+  slide('熱水質量', 400);
+  expect(reading()).toContain('約54.3°C');
+  slide('冷水質量', 400);
+  expect(reading()).toContain('混合後 800 公克，50°C');
+});
+
+it('推車的合力決定加速度與位移，改變力會回到起點', () => {
+  vi.useFakeTimers();
+  render(<NetForceSim/>);
+  expect(reading()).toContain('向右 1 公尺/秒²');
+  slide('向左推力', 20);
+  expect(reading()).toContain('合力 0 N');
+  slide('向左推力', 30);
+  slide('向右推力', 0);
+  click('推車 2 秒');
+  advance(2200);
+  expect(reading()).toContain('位移 -6.00 公尺');
+  slide('向左推力', 0);
+  expect(reading()).toContain('位移 0.00 公尺');
+});
+
+it('光鐘在 0.6 倍光速時的時間比為 1.25，靜止時相同', () => {
+  vi.useFakeTimers();
+  render(<LightClockSim/>);
+  click('60%');
+  click('播放一拍');
+  advance(2600);
+  expect(screen.getByText('1.25 秒')).toBeVisible();
+  expect(screen.getByText('1.00 秒')).toBeVisible();
+  click('0%');
+  expect(reading()).toContain('地球量到約 1 秒');
 });

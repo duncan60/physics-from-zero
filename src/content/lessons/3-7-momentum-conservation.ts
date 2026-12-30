@@ -29,16 +29,16 @@ const lesson: Lesson = {
     {
       kind: 'number',
       id: 'recoil',
-      prompt: '兩人從靜止互推，水平外力總衝量為 0。往右為正，甲的動量是 +60 kg·m/s。乙的質量是 30 公斤，乙的速度是多少？',
+      prompt: '兩人從靜止互推，水平外力總衝量為 0。往右為正，甲的動量是 +60 公斤·公尺/秒。乙的質量是 30 公斤，乙的速度是多少？',
       answer: -2,
       unit: '公尺/秒',
       wrongAnswers: [
         { value: 2, feedback: '速率對了。甲往右，乙要往哪邊滑，才能讓兩人的總動量仍然是零？' },
         { value: -60, feedback: '你找到了乙的動量。要從動量算回速度，還需要用到乙的哪個數字？' },
       ],
-      explanation: '兩人總動量是 0，所以乙的動量是 −60 kg·m/s。乙的速度是 −60 ÷ 30 = −2 公尺/秒，也就是往左。',
+      explanation: '兩人總動量是 0，所以乙的動量是 −60 公斤·公尺/秒。乙的速度是 −60 ÷ 30 = −2 公尺/秒，也就是往左。',
       guide: [
-        { kind: 'number', id: 'other-momentum', prompt: '先找乙的動量。甲有 +60 kg·m/s，要加上多少才能等於 0？', answer: -60, unit: 'kg·m/s', explanation: '乙有 −60 kg·m/s。再用動量除以乙的質量。' },
+        { kind: 'number', id: 'other-momentum', prompt: '先找乙的動量。甲有 +60 公斤·公尺/秒，要加上多少才能等於 0？', answer: -60, unit: '公斤·公尺/秒', explanation: '乙有 −60 公斤·公尺/秒。再用動量除以乙的質量。' },
       ],
     },
     {
@@ -61,9 +61,9 @@ const lesson: Lesson = {
         { value: 12, feedback: '這是碰撞前的總動量。碰撞後，一共有幾公斤一起移動？' },
         { value: 6, feedback: '這是甲車原來的速度。現在同一份總動量要分給更多質量，速率會怎麼變？' },
       ],
-      explanation: '乙原本靜止，總動量是 2 × 6 + 4 × 0 = 12 kg·m/s。兩車合計 6 公斤，共同速度是 12 ÷ 6 = 2 公尺/秒，向右。',
+      explanation: '乙原本靜止，總動量是 2 × 6 + 4 × 0 = 12 公斤·公尺/秒。兩車合計 6 公斤，共同速度是 12 ÷ 6 = 2 公尺/秒，向右。',
       guide: [
-        { kind: 'number', id: 'before', prompt: '乙車原本的動量為 0。甲車 2 公斤，每秒往右滑 6 公尺，碰撞前兩車總動量是多少？', answer: 12, unit: 'kg·m/s', explanation: '總動量是 12 kg·m/s。撞在一起後，這份動量由兩車共同擁有。' },
+        { kind: 'number', id: 'before', prompt: '乙車原本的動量為 0。甲車 2 公斤，每秒往右滑 6 公尺，碰撞前兩車總動量是多少？', answer: 12, unit: '公斤·公尺/秒', explanation: '總動量是 12 公斤·公尺/秒。撞在一起後，這份動量由兩車共同擁有。' },
         { kind: 'number', id: 'combined-mass', prompt: '甲車 2 公斤，乙車 4 公斤，扣在一起後總質量是多少？', answer: 6, unit: '公斤', explanation: '總質量是 6 公斤。用總動量除以總質量，就得到共同速度。' },
       ],
     },
@@ -77,7 +77,7 @@ const lesson: Lesson = {
         { id: 'lost', label: '不符合，兩車的總動量也會減少', feedback: '碰撞後兩車共 6 公斤，每秒往右滑 2 公尺。把它們相乘，再和碰撞前的總動量比較看看。' },
       ],
       answer: 'yes',
-      explanation: '碰撞前後總動量都是 12 kg·m/s。少掉的 24 J 動能轉成內能、聲音等。動量守恆的碰撞也可能損失動能。',
+      explanation: '碰撞前後總動量都是 12 公斤·公尺/秒。少掉的 24 J 動能轉成內能、聲音等。動量守恆的碰撞也可能損失動能。',
     },
     {
       kind: 'number',
@@ -91,7 +91,7 @@ const lesson: Lesson = {
       ],
       explanation: '甲的動量是 +6，乙的是 −6，總動量為 0。黏住後兩車速度相同，所以一起停下來。碰撞前總動量也為 0，那時兩車卻都在動。',
       guide: [
-        { kind: 'number', id: 'oncoming', prompt: '只算乙車。往右為正，3 公斤的車每秒往左滑 2 公尺，動量是多少？', answer: -6, unit: 'kg·m/s', explanation: '乙車的動量是 −6 kg·m/s。和甲車的動量相加時，要保留這個負號。' },
+        { kind: 'number', id: 'oncoming', prompt: '只算乙車。往右為正，3 公斤的車每秒往左滑 2 公尺，動量是多少？', answer: -6, unit: '公斤·公尺/秒', explanation: '乙車的動量是 −6 公斤·公尺/秒。和甲車的動量相加時，要保留這個負號。' },
       ],
     },
   ],

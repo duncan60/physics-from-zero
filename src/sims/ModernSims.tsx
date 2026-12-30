@@ -7,11 +7,12 @@ export function PhotonsSim() {
   const [count, setCount] = useState(3);
   const work = 3;
   const kinetic = energy - work;
+  const rate = kinetic < 0 ? 0 : count;
   const result = kinetic < 0 ? '低於門檻，沒有電子逸出'
     : kinetic === 0 ? '剛好達到門檻，最大動能 0 eV' : `電子最大動能 ${kinetic} eV`;
   return (
-    <Lab title="光電發射器" reading={result} looping scene={
-      <svg className="lab-figure" viewBox="0 0 320 220" role="img" aria-label={`每秒 ${count} 顆光子，每顆 ${energy} eV，${result}`}>
+    <Lab title="光電發射器" reading={`${result}，每秒 ${rate} 顆光電子`} looping scene={
+      <svg className="lab-figure" viewBox="0 0 320 220" role="img" aria-label={`每秒 ${count} 顆光子，每顆 ${energy} eV，${result}，每秒 ${rate} 顆光電子`}>
         <text x="65" y="22" fill="var(--info)">入射光子</text>
         <text x="252" y="22" fill="var(--primary-text)">光電子</text>
         <defs>
@@ -29,24 +30,27 @@ export function PhotonsSim() {
             <polyline points={wave.join(' ')} fill="none" stroke="var(--info)" strokeWidth="2.5" />
             <path className="lab-flow" d={`M16 ${y}h96`} stroke="#fff" strokeLinecap="round" strokeDasharray="1 23" strokeWidth="2.5" />
             <path d={`M115 ${y - 5}l11 5-11 5Z`} fill="var(--info)" />
+            {kinetic >= 0 && (
+              <g key={energy} className="photoelectron" transform={`translate(201 ${y})`}>
+                <g className={kinetic > 0 ? 'emission' : ''} style={kinetic > 0 ? {
+                  animationDuration: `${1.6 / Math.sqrt(kinetic)}s`,
+                  animationDelay: `${-i * .28 / Math.sqrt(kinetic)}s`,
+                } : undefined} fill="var(--primary-text)">
+                  <circle r="12" className="lab-glow" color="#50edc3" opacity=".25" />
+                  <circle r="9" />
+                  <path d="M-5 0H5" stroke="var(--surface)" strokeWidth="2" />
+                </g>
+              </g>
+            )}
           </g>;
         })}
-        {kinetic >= 0 && (
-          <g key={energy} transform="translate(201 104)">
-            <g className={kinetic > 0 ? 'emission' : ''} style={{animationDuration: kinetic > 0 ? `${1.6/Math.sqrt(kinetic)}s` : undefined}} fill="var(--primary-text)">
-              <circle r="14" className="lab-glow" color="#50edc3" opacity=".25"/>
-            <circle r="10" />
-            <path d="M-5 0H5" stroke="var(--surface)" strokeWidth="2" />
-            </g>
-          </g>
-        )}
         <rect x="10" y="189" width="300" height="16" rx="4" fill="var(--surface-2)" />
         <rect className="lab-meter" x="10" y="189" width={50 * Math.min(energy, work)} height="16" fill="var(--info)" />
         <rect className="lab-meter" x="160" y="189" width={50 * Math.max(0, kinetic)} height="16" fill="var(--primary-text)" />
         <path d="M160 180V214" stroke="currentColor" strokeWidth="3" />
       </svg>
     }>
-      <div className="sim-note">橫條代表單顆光子的能量，超過刻線的部分可轉成動能。右側只示意一顆電子。</div>
+      <div className="sim-note">橫條表示單顆光子的能量。這裡假設每顆達到門檻的光子都能釋出一顆電子。實際釋出的比例依材料和光的頻率而異。</div>
       <SimRange label="每秒入射光子數" unit="顆" min={1} max={5} step={1} value={count} onChange={setCount} />
       <SimRange label="單顆光子能量" unit="eV" min={1} max={6} step={1} value={energy} onChange={setEnergy} />
     </Lab>

@@ -1,0 +1,86 @@
+.em-figure {
+  margin: 16px auto;
+  padding: 12px;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 0%, #303571, #121a39);
+  border-radius: 18px;
+  font-weight: 650;
+}
+.em-figure svg { display: block; margin: auto; width: min(100%, 400px); }
+.em-figure figcaption { font-size: .95rem; margin: 8px auto; }
+.em-figure button {
+  background: #98ecff;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 20px;
+  min-height: 44px;
+  color: #131d41;
+  font: inherit;
+  cursor: pointer;
+}
+.extension {
+  background: var(--surface);
+  margin: 20px 0;
+  border: 2px solid var(--primary-soft);
+  border-radius: 16px;
+  line-height: 1.7;
+}
+.extension summary { padding: 14px; cursor: pointer; font-weight: 800; color: var(--primary-text); }
+.extension summary span, .extension legend {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-weight: 800;
+  margin-right: 4px;
+}
+.extension > div { margin-inline: 16px; }
+.extension fieldset {
+  min-width: 0;
+  padding: 0 12px 16px;
+  border: 0;
+  background: var(--surface-2);
+  border-radius: 14px;
+  margin: 24px 8px 8px;
+}
+.extension fieldset button {
+  display: block;
+  padding: 9px 14px;
+  margin-top: 8px;
+  width: 100%;
+  background: var(--surface);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.extension fieldset button:hover { border-color: var(--primary); }
+.extension button.right { color: var(--correct); background: var(--correct-soft); border-color: var(--correct-border); }
+.extension button.retry { color: var(--wrong); background: var(--wrong-soft); border-color: var(--wrong-border); }
+.journey {
+  color: #fff;
+  text-align: center;
+  padding: 18px 10px 22px;
+  background:
+    radial-gradient(circle, #fff9 1px, transparent 1.5px) 0 0 / 79px 93px,
+    radial-gradient(circle, #ffffff61 1px, transparent 2px) 15px 9px / 112px 61px,
+    radial-gradient(ellipse at top, #5646be, transparent 75%), #161939;
+  border-radius: 22px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 0 0 2px #8476ff66, 0 6px 0 #10102e;
+}
+.journey-medal { width: min(85%, 190px); display: block; margin: 0 auto 5px; }
+.journey h2 { margin: 0; font-size: clamp(1.55rem, 5vw, 2.15rem); color: #ffe589; }
+.journey p { margin: 6px 0 0; font-weight: 650; text-wrap: balance; }
+.journey strong { color: #ffe589; font-size: 1.18rem; }
+.journey-track { display: flex; justify-content: space-evenly; margin: 16px auto; max-width: 350px; }
+.journey-track svg { background: #fff; border-radius: 50%; padding: 3px; width: min(12%, 38px); height: auto; }
+.lp-complete:has(.journey)::before, .lp-complete .journey + .buddy { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey-medal { animation: medal-rise .65s cubic-bezier(.2, 1.55, .5, 1) both; }
+  @keyframes medal-rise { from { opacity: 0; transform: rotate(-20deg) scale(.5); } }
+}

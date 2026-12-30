@@ -32,7 +32,7 @@ const lesson: Lesson = {
       kind: 'sim',
       id: 'photons',
       sim: 'photons',
-      prompt: '這塊金屬的逸出功為 3 eV。先增加每秒入射的光子數，再提高單顆光子的能量。哪一種調整能讓電子離開表面？',
+      prompt: '這塊金屬的逸出功為 3 eV。先把單顆光子能量從 2 eV 提到 4 eV。再增加每秒光子數，觀察電子數和最大動能各有什麼變化。',
     },
     {
       kind: 'choice',

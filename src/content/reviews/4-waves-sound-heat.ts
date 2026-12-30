@@ -89,13 +89,13 @@ const review: StationReview = {
     },
     {
       kind: 'number', id: 'kettle',
-      prompt: '一壺水有 200 公克，從 25°C 升到 30°C。水每公克升高一度需要 4.2 J。只算水吸收的熱量，共多少焦耳？',
-      answer: 4200, unit: 'J',
+      prompt: '加熱器每秒把 420 J 的能量傳給 200 公克的水。水每公克升高一度需要 4.2 J。忽略散熱，水從 25°C 升到 30°C 要幾秒？',
+      answer: 10, unit: '秒',
       wrongAnswers: [
-        { value: 25200, feedback: '30 是最後的讀數。水原本已經有 25°C，這次增加多少？' },
-        { value: 840, feedback: '你算出整壺水升高一度需要多少能量。實際上升高幾度？' },
+        { value: 60, feedback: '30 是最後的讀數。水原本已經有 25°C，這次增加多少？' },
+        { value: 4200, feedback: '這是所需的熱量。回想第 3 站的功率，每秒傳入多少焦耳？' },
       ],
-      explanation: '升高 30 − 25 = 5°C。水吸收的熱量是 200 × 4.2 × 5 = 4200 J。',
+      explanation: '升高 30 − 25 = 5°C。水吸收的熱量是 200 × 4.2 × 5 = 4200 J。用第 3 站的功率關係，時間 = 能量 ÷ 功率 = 4200 ÷ 420 = 10 秒。',
     },
     {
       kind: 'number', id: 'bath',

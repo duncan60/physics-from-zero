@@ -1,3 +1,4 @@
+import { JourneyComplete } from './JourneyComplete';
 import { useId, useRef, useState, useEffect, useMemo } from 'react';
 import type { MouseEvent } from 'react';
 import { orderedLessonIds, reviewLessonId, reviewOf, reviewStationOf, stations } from '../content/stations';
@@ -418,6 +419,7 @@ export function PathMap({ progress, onOpen }: MapProps): React.JSX.Element {
         </div>
       </nav>
       <div className="stations">
+        <JourneyComplete progress={progress} />
         {sections}
       </div>
     </div>

@@ -10,6 +10,7 @@ import type { CheckOutcome, Lesson, SimStep, Step } from '../lib/types';
 import { OhmSim, CircuitsSim } from '../sims/CircuitSims';
 import { RaysSim, LensSim } from '../sims/OpticsSims';
 import { PhotonsSim, HalfLifeSim } from '../sims/ModernSims';
+import { NetForceSim, LightClockSim } from '../sims/MotionSims';
 import { BusBallSim } from '../sims/BusBallSim';
 import { EnergyDropSim } from '../sims/EnergyDropSim';
 import { RopeWaveSim } from '../sims/RopeWaveSim';
@@ -78,6 +79,7 @@ interface Props {
    * App 只在上完一站的最後一課、而且那一站有重點與複習時才給。
    */
   onShowStationSummary?: () => void;
+  journey?: React.ReactNode;
   nextLesson?: { title: string; start: () => void };
   /**
    * 從第幾步開始（從 0 算起，預設 0）。本機預覽頁用來直接跳到某一步：前面的步驟不出現，進度條也從那裡算。
@@ -125,6 +127,10 @@ function focusOnMount(element: HTMLElement | null): void {
 // 新增一種模擬時，這裡少了 case 就會編譯失敗。
 function renderSim(sim: SimStep['sim']): React.JSX.Element {
   switch (sim) {
+    case 'net-force':
+      return <NetForceSim />;
+    case 'light-clock':
+      return <LightClockSim />;
     case 'bus-ball':
       return <BusBallSim />;
     case 'energy-drop':
@@ -236,6 +242,7 @@ function CompleteView(props: {
   isReview: boolean;
   onExit: () => void;
   onShowStationSummary?: () => void;
+  journey?: React.ReactNode;
   nextLesson?: { title: string; start: () => void };
 }): React.JSX.Element {
   const { lesson, result, isReview, onExit, onShowStationSummary, nextLesson } = props;
@@ -246,6 +253,7 @@ function CompleteView(props: {
     <section className="lp-player" aria-label={lesson.title}>
       {result.perfect && !reducedMotion && <Confetti />}
       <div ref={focusOnMount} tabIndex={-1} className={result.perfect ? 'lp-stage lp-complete lp-complete--perfect' : 'lp-stage lp-complete'}>
+        {props.journey}
         <OrbitBuddy mood="cheer" />
         <h2 className="lp-complete-title">{isReview ? '完成複習' : '完成這一課'}</h2>
         {result.perfect && <p className="lp-perfect">完美！</p>}
@@ -306,6 +314,7 @@ function LessonRun({
   onComplete,
   onExit,
   onShowStationSummary,
+  journey,
   nextLesson,
   startAt,
   showReportLinks = true,
@@ -464,6 +473,7 @@ function LessonRun({
         isReview={isReview}
         onExit={onExit}
         onShowStationSummary={onShowStationSummary}
+        journey={journey}
         nextLesson={nextLesson}
       />
     );

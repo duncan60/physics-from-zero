@@ -35,7 +35,7 @@ export function RaysSim({ mode }: { mode: 'reflection' | 'refraction' }) {
     const matrix = svg.getScreenCTM();
     if (!matrix) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    const angle = Math.atan2(Math.max(0, 160 - point.x), Math.max(0, 140 - point.y)) / rad;
+    const angle = Math.atan2(Math.max(0, 160 - point.x), Math.max(0, fromWater ? point.y - 140 : 140 - point.y)) / rad;
     setDegrees(Math.round(Math.min(85, Math.max(0, angle))));
   }
 
@@ -46,17 +46,18 @@ export function RaysSim({ mode }: { mode: 'reflection' | 'refraction' }) {
         onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) aim(e); }}
         viewBox={mirror ? '0 0 320 168' : '0 0 320 280'} role="img"
         aria-label={`從${source}射向${target}，入射角 ${degrees}°，${result}`}>
-        {!mirror && <g transform={`translate(0 ${fromWater ? 0 : 140})`}>
+        {!mirror && <g transform="translate(0 140)">
           <rect width="320" height="140" fill="#169ae2" opacity=".26" rx="6"/>
           {[16,56,283,305].map((x,i) => <circle key={x} cx={x} cy={45+i*16} r={3+i%3} stroke="#64dbff" opacity=".45" fill="none"/>)}
         </g>}
         <path d="M0 140H320" stroke="currentColor" strokeWidth={mirror ? 5 : 2} />
         {mirror && <path d="M0 150H320" stroke="#9cbfff" opacity=".3" strokeDasharray="3 5" strokeWidth="12"/>}
-        <text x="32" y="25">{source}</text>
-        <text x="32" y={mirror ? 161 : 263}>{target}</text>
+        <text x="32" y="25">空氣</text>
+        <text x="32" y={mirror ? 161 : 263}>{mirror ? '鏡面' : '水'}</text>
         <text x="160" y="21" fill="var(--text-muted)">法線</text>
-        <g transform="translate(160 140)">
-          <path d="M0 -114V130" stroke="var(--text-muted)" strokeDasharray="5 4" strokeWidth="1.6" />
+        {/* 介面固定，切換方向只鏡射光線和角度。 */}
+        <g className="ray-paths" transform={fromWater ? 'translate(160 140) scale(1 -1)' : 'translate(160 140)'}>
+          <path d="M0 -113V113" stroke="var(--text-muted)" strokeDasharray="5 4" strokeWidth="1.6" />
           <g transform={mirror || total ? undefined : 'scale(1 -1)'}>
             <path d={`M0 -41 A41 41 0 0 1 ${41 * Math.sin(angle * rad)} ${-41 * Math.cos(angle * rad)}`} fill="none" stroke="#60daff" strokeWidth="2"/>
           </g>

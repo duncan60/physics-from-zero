@@ -28,6 +28,7 @@ const lesson: Lesson = {
     {
       kind: 'concept',
       id: 'field',
+      diagram: 'field',
       title: '指南針指出磁場的方向',
       body: ['同名磁極相斥，異名磁極相吸。磁鐵周圍有磁場，小磁針靜止時 N 極所指的方向就是當地磁場方向。', '條形磁鐵外部的磁力線從 N 極指向 S 極，越密的地方表示磁場越強。'],
     },
